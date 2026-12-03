@@ -1,0 +1,152 @@
+{
+  "task_id": "Q10M-REALISM-CODEX-20261204",
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "repository": "lijianjun004-star/q10m-pro-98-cutaway-lab",
+  "branch": "enhancement/q10m-photo-reference-v3",
+  "pull_request": "https://github.com/lijianjun004-star/q10m-pro-98-cutaway-lab/pull/2",
+  "source_commit": "daec6df0ab53d934fb43c50dd6b848b489a6872a",
+  "source_tree": "815916cd00b446b1e811878af400cec2f4c2c824",
+  "main_verified": "e7cb73d264c126d829e4aa7cfe75873cee379b1f",
+  "snapshot_directory": "site",
+  "snapshot_file_count": 24,
+  "verified": {
+    "git_blob_matches": 24,
+    "javascript_syntax": 6,
+    "html_static_checks": 2,
+    "native_canvas_light_state": true,
+    "actual_reference_photos_viewed": 3,
+    "browser_v3": false,
+    "iphone_hardware": false,
+    "exact_98q10m_pro_teardown": false,
+    "video_frames": false
+  },
+  "historical_verification_note": "Runtime and syntax facts are the prior implementation checks, not new Codex results.",
+  "publication_authorized": false,
+  "dispatch_snapshot": {
+    "cli_auth_probe": "401 Unauthorized; no cloud task created through CLI",
+    "github_dispatch": "pending, check PR for actual response before starting a duplicate"
+  },
+  "source_files": [
+    {
+      "path": ".nojekyll",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "README.md",
+      "sha256": "1e37ccb5224419781d2c70cb74456241e09159c49069397dab6acc7fc6862ffa",
+      "git_blob_sha": "9512df50bc5ac9555c4e5f0eeac0c31e4a574688"
+    },
+    {
+      "path": "SOURCES.md",
+      "sha256": "49a2e9351c4ffd57234d1f07e4d2e6e09d872c76c03a2f8067bfe5cafa87eb02",
+      "git_blob_sha": "8b8b1f45cbc1673573baeabcbc9bb7351a6ae117"
+    },
+    {
+      "path": "app.js",
+      "sha256": "8086aec324f4b5f3fd750899d2ce8719afeefa7b4a88e29450dd4e61a0cd73dc",
+      "git_blob_sha": "a1d687e595769b5dbf97aa5103655a1ea5fb8aa2"
+    },
+    {
+      "path": "assets/reentry.webp",
+      "sha256": "b073458b6f41c939b5412c1a6f700e4b6faa92eb78547f43fc2dbdf1c24fdf5b",
+      "git_blob_sha": "43312672b3d597ffc45d0e02b10269d32d70f71d"
+    },
+    {
+      "path": "assets/references/qm8-backlight-sample.jpg",
+      "sha256": "af0a13de267b6e1c33f17b24eebecf096430457430367a538c55478257901237",
+      "git_blob_sha": "13bbc59869f1e1eb34ad8e41b7ed7c46ea6f92cc"
+    },
+    {
+      "path": "assets/references/tcl-optical-stack.webp",
+      "sha256": "b89b6bdd4941b0ad38dbd955cad81eed4e8facdfb8bf50f7095a475114929a87",
+      "git_blob_sha": "fb7ab5127ff9ca573ccbc9895a612258b41cd46b"
+    },
+    {
+      "path": "assets/references/x11l-backlight-lit.jpg",
+      "sha256": "5922ca566c3c38d523749460c5aabc36c1e6a9ab8546271f6162a97a1bc431d2",
+      "git_blob_sha": "f92e3b59c09851e8ed87658e12b7f3d09359fc1a"
+    },
+    {
+      "path": "assets/review/backlight-off.webp",
+      "sha256": "abb0b30ad007bc773ad32d900c2ae03653cdaca953387993ea7f61db04cca2b4",
+      "git_blob_sha": "fe247088cfdc64a8e0cc573b9ba04a71c8733db6"
+    },
+    {
+      "path": "assets/review/backlight-on.webp",
+      "sha256": "8f881127eb22d5fe7ce32e0f04afc93f3874990c9a0a0b8c217c5baa5fe787d1",
+      "git_blob_sha": "76abbf758d2ebfa7127c7e57b1b2ea2603442548"
+    },
+    {
+      "path": "assets/room.webp",
+      "sha256": "845eb0e98f32d501bc80429d4a793a2b9e0405f4f895b04f48944cbd0185fbde",
+      "git_blob_sha": "24cf9f837eca9db0dbb52a78e000ccaeb3263d7a"
+    },
+    {
+      "path": "assets/structure-reference.webp",
+      "sha256": "7a1e261fc099ed128bae2c2d621c08aa8e97a234e7ae1f58c46730a31eb68d8d",
+      "git_blob_sha": "4f5ddde899e8b43bbde3e7cb312083c97398a5ed"
+    },
+    {
+      "path": "depth.js",
+      "sha256": "61933a9bca76fe54bebb5dab1f53d6e611b87bbf65999ec524f147013247ed0b",
+      "git_blob_sha": "60adc3c681cca8bbaa0e4941e77ad8baf1050b76"
+    },
+    {
+      "path": "detail.css",
+      "sha256": "ce1eab82cc5f4529388bbf8836cf2bc4bd617d511ae79649a3b0ad01892b3ec1",
+      "git_blob_sha": "84d253d150d90bc107b1ce7c65435abcc83b8496"
+    },
+    {
+      "path": "index.html",
+      "sha256": "cfc93ecddc5d74214b33734ea6e90dbff6dd23c3844aff48ab4b6632093d121d",
+      "git_blob_sha": "b09fa3734db73436ca0402403895ff944dfb08ad"
+    },
+    {
+      "path": "materials.js",
+      "sha256": "35af060002dd0138d1a14ce1500c747c7f92c345085f84a745a0928223b16cb1",
+      "git_blob_sha": "ca84d6085e56779946de252f5ca7b3c0bd1bf174"
+    },
+    {
+      "path": "model.css",
+      "sha256": "25c2d276c5b3f7e2391662fe42355b95d64b3bf995a4e609d01fb1b9fd3a6e24",
+      "git_blob_sha": "a6669a038fab4d56f2d4ee354310d75dd1af80b8"
+    },
+    {
+      "path": "model.js",
+      "sha256": "22e705c780e7e8dfa36dac6e02d12168b6602a0e716ef7be1d5d41dc067febc1",
+      "git_blob_sha": "275fe1e2b3930b58ade3523b380610f444a06c44"
+    },
+    {
+      "path": "principles.css",
+      "sha256": "8033bba6aaa90c3ca586736c3daab139a115cbf82e5d93391a8991a18a6a0ba2",
+      "git_blob_sha": "e5ab1b80592b2a6943f62ee8b328836bc8dfe35d"
+    },
+    {
+      "path": "principles.js",
+      "sha256": "63991b14cbdc7235d3181416f2fdc474cb015612a35907636fff5f527abac2bd",
+      "git_blob_sha": "e29aa19e21901c09a36516a68ad2f646a3f4f57b"
+    },
+    {
+      "path": "references.css",
+      "sha256": "42029ba1204e0f41ea0c9cf85dc7caddc71b83720b97b36adb881e3a11e3bf1c",
+      "git_blob_sha": "36cb30854f86a18f57bf378164b183c0da434892"
+    },
+    {
+      "path": "references.js",
+      "sha256": "6f230a17368e0cd4891ad2302e3ea1365ef042c87a4dfbe00231b740f5867424",
+      "git_blob_sha": "8932ce222e0acf8044052b4dc98e43d009d6fb0b"
+    },
+    {
+      "path": "sources.html",
+      "sha256": "41294e8fa4371f43a2605d06ab1cb727d63cf211ef05c2dc88d1852bb6f4fed3",
+      "git_blob_sha": "993d62f2d56cc0ecc634967942aacfa34310dbd5"
+    },
+    {
+      "path": "styles.css",
+      "sha256": "7d1bfb0add01cf5ebd73c9a7a4d84cdf64f6a65302f2e37583e53d034c3d3d36",
+      "git_blob_sha": "2905c1489abbe60b1381b06eb3f7e5314b37d82d"
+    }
+  ]
+}
