@@ -1,0 +1,136 @@
+/* Component study: readable controls, close-ups and original engineering art. */
+.stage { scroll-margin-top: calc(var(--nav-height) + 18px); }
+.stage-toolbar {
+  min-height: 56px;
+  padding: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid #ffffff0b;
+  background: #1c1816;
+}
+#stage-part { font-size: 13px; color: #e9d6c4; }
+.stage-toolbar button, .angle-presets button, .detail-closeup {
+  min-height: 44px;
+  border: 1px solid #79583d;
+  border-radius: 6px;
+  padding: 7px 12px;
+  background: #33271e;
+  color: #ffe3bd;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.stage-toolbar button { flex: none; }
+.stage-toolbar button:disabled { opacity: .4; cursor: default; }
+.stage-toolbar button:not(:disabled):hover, .detail-closeup:hover { background: #56402b; }
+.stage-toolbar button[aria-pressed="true"] { background: #eac18a; color: #231a12; border-color: #eac18a; }
+.detail-closeup { width: 100%; margin: 5px 0 7px; }
+.angle-presets { gap: 4px; }
+.angle-presets button { min-width: 47px; padding-inline: 10px; border-color: #4a3a32; background: #221b18; }
+.angle-presets button[aria-pressed="true"] { border-color: #b18b63; background: #493323; color: #ffe7c5; }
+.view-modes button, .zoom-tools button { min-height: 44px; min-width: 44px; }
+.stage-foot { padding: 10px 13px; flex-wrap: wrap; gap: 10px; }
+.gesture-hint { margin: 0; padding: 0 15px 12px; color: #b6aaa1; font-size: 11px; text-align: center; }
+.model { height: clamp(390px, 43vw, 590px); max-height: 70svh; }
+.model-caption {
+  position: absolute;
+  z-index: 3;
+  top: 60px;
+  right: 12px;
+  color: #9b9c9c;
+  font-size: 10px;
+  line-height: 1.2;
+  pointer-events: none;
+  letter-spacing: .05em;
+}
+.model[data-detail-view="true"] {
+  background: radial-gradient(ellipse at 50% 45%, #3c484636, transparent 70%), #0c1012;
+}
+.model[data-detail-view="true"] .model-caption { top: auto; bottom: 12px; }
+.tv-model-hotspot { min-height: 40px; gap: 6px; padding: 0 9px; letter-spacing: 0; font-size: 11px; }
+.tv-model-hotspot::before { display: none; }
+.hotspot-number { color: #d6ac79; font: 600 10px/1.2 ui-monospace, monospace; }
+.tv-model-hotspot[aria-pressed="true"] .hotspot-number { color: #ffdfad; }
+.part-list button { min-height: 46px; font-size: 12px; }
+.part-detail h3 { font-size: 25px; margin-top: 4px; }
+.part-detail p, .part-detail dd { font-size: 13px; line-height: 1.75; }
+.part-detail dt { font-size: 12px; margin-bottom: 3px; }
+.part-detail dl { gap: 13px; }
+.part-detail .text-link { display: inline-flex; margin-top: 16px; min-height: 44px; align-items: center; }
+.button-clear { min-height: 44px; }
+.figure-note { line-height: 1.8; }
+.figure-note a { color: #e1bd96; white-space: nowrap; }
+.components { padding-top: clamp(56px, 7vw, 96px); }
+.component-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.component-card {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  border: 1px solid #483b31;
+  border-radius: 10px;
+  background: #191716;
+  color: #f6eade;
+  cursor: pointer;
+  transition: border-color .18s ease, transform .18s ease, background .18s ease;
+}
+.component-card:hover { border-color: #c39b70; background: #211c18; transform: translateY(-3px); }
+.component-card[aria-pressed="true"] { border-color: #e5ba87; }
+.component-card:focus-visible { outline: 2px solid #ffe0b5; outline-offset: 4px; }
+.component-visual {
+  position: relative;
+  background: radial-gradient(ellipse at center, #35434668, transparent 74%), #111719;
+  border-bottom: 1px solid #ffffff0c;
+}
+.component-visual canvas { display: block; width: 100%; height: auto; aspect-ratio: 1.6; }
+.component-index { position: absolute; top: 13px; left: 14px; color: #c5af91; font: 11px/1 ui-monospace, monospace; }
+.component-arrow { position: absolute; right: 13px; bottom: 9px; font-size: 18px; color: #bfa384; }
+.component-copy { padding: 17px 15px 18px; }
+.component-copy h3 { font-size: 16px; font-weight: 600; line-height: 1.45; margin: 0 0 7px; }
+.component-copy p { margin: 0; font-size: 11px; line-height: 1.6; color: #c0b5ac; }
+#sources { scroll-margin-top: calc(var(--nav-height) + 20px); }
+@media (min-width: 791px) and (max-width: 1250px) {
+  .hotspot-name { display: none; }
+  .tv-model-hotspot { min-width: 44px; justify-content: center; }
+}
+@media (max-width: 1050px) {
+  .component-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 790px) {
+  .model { height: clamp(360px, 65vw, 500px); max-height: none; }
+  .component-grid { gap: 12px; }
+  .part-detail { display: block; }
+  .part-detail p, .part-detail dd { font-size: 14px; }
+  .detail-closeup { max-width: 340px; }
+}
+@media (max-width: 600px) {
+  :root { --nav-height: 99px; }
+  .header-inner { flex-wrap: wrap; padding-top: 12px; padding-bottom: 8px; gap: 4px; }
+  .header-inner nav { width: 100%; justify-content: space-between; gap: 8px; }
+  .header-inner nav a { min-height: 38px; display: flex; align-items: center; font-size: 12px; }
+  .model { height: max(360px, 94vw); max-height: 500px; }
+  .hotspot-name { display: none; }
+  .tv-model-hotspot { min-width: 44px; min-height: 44px; justify-content: center; padding: 0 8px; }
+  .hotspot-number { font-size: 12px; }
+  .stage-toolbar { padding: 6px 10px; }
+  .stage-foot { padding-inline: 10px; gap: 6px; }
+  .angle-presets, .zoom-tools { gap: 3px; }
+  .angle-presets button { min-width: 44px; padding-inline: 7px; font-size: 12px; }
+  .zoom-tools button { padding-inline: 8px; }
+  .zoom-tools #reset-view { font-size: 11px; }
+  .stage-head { padding-inline: 10px; }
+  .view-modes button { font-size: 11px; }
+  .gesture-hint { font-size: 10px; padding-inline: 8px; }
+  .component-copy { padding: 13px 11px 15px; }
+  .component-copy h3 { font-size: 14px; }
+  .component-copy p { font-size: 10px; }
+  .component-index { top: 10px; left: 10px; font-size: 10px; }
+}
+@media (max-width: 359px) {
+  .stage-foot { justify-content: center; }
+  .stage-status { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .component-card { transition: none; }
+}
