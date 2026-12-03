@@ -15,12 +15,13 @@
 .photo-viewport[data-dragging="true"] { cursor: grabbing; }
 .photo-error { position: absolute; margin: 30px; font-size: 13px; color: #eed9bb; }
 .photo-loading { position: absolute; margin: 25px; color: #b4c4be; font-size: 13px; }
-.photo-controls button:disabled { opacity: .45; cursor: wait; }
+.photo-controls button:disabled { opacity: .45; cursor: default; }
 .photo-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px; border-block: 1px solid #ffffff12; }
 .photo-controls > div, .study-light-controls { display: flex; gap: 4px; }
 .photo-controls button, .study-light-controls button, .backlight-controls button { min-height: 44px; min-width: 44px; padding: 7px 12px; border: 1px solid #465050; border-radius: 5px; color: #cad1d0; background: #1c2224; font-size: 12px; }
 .photo-controls button[aria-pressed="true"], .study-light-controls button[aria-pressed="true"], .backlight-controls button[aria-pressed="true"] { border-color: #a3b9b1; color: #f4fffa; background: #33413c; }
-.photo-controls a { min-height: 44px; display: inline-flex; align-items: center; color: #ccc6b7; font-size: 12px; text-underline-offset: 4px; }
+.photo-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; }
+#photo-detail { color: #e6e0d3; border-color: #64736c; }
 .reference-photo figcaption { padding: 18px 22px 22px; }
 .reference-photo figcaption h3 { margin: 0 0 6px; font-size: 18px; font-weight: 550; color: #ebece7; }
 .reference-photo figcaption p { margin: 0 0 8px; font-size: 13px; line-height: 1.8; color: #a8afad; }
@@ -33,6 +34,9 @@
 .study-preview { position: relative; margin: 15px 0 10px; border: 1px solid #52606150; border-radius: 5px; overflow: hidden; background: radial-gradient(ellipse at center, #2f383a, #111719); }
 .study-preview canvas { width: 100%; height: auto; display: block; aspect-ratio: 900 / 550; }
 #study-state { position: absolute; right: 10px; bottom: 8px; font-size: 10px; color: #e3e7e3; background: #11191bcd; padding: 2px 6px; border-radius: 2px; }
+.film-shift-controls { display: grid; grid-template-columns: auto minmax(70px, 1fr) 4ch; align-items: center; gap: 10px; font-size: 13px; margin-bottom: 14px; color: #dce1d9; }
+.film-shift-controls input { width: 100%; min-height: 44px; margin: 0; accent-color: #b9c9bf; }
+.film-shift-controls output { text-align: end; font-variant-numeric: tabular-nums; }
 .study-light-controls { margin: 0 0 14px; }
 .study-light-controls button { flex: 1; }
 .reference-observations { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 10px; }

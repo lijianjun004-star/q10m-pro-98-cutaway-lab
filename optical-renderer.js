@@ -11,7 +11,7 @@
     precision highp float;
     varying vec2 surface;
     uniform vec2 eye;
-    uniform float lit, macroView, film, relief, casing;
+    uniform float lit, macroView, film, filmShift, relief, casing;
 
     float gaussian(float x) { return exp(-x*x); }
     float hash(vec2 p) {
@@ -131,33 +131,86 @@
       return mix(base,mix(clear,blue,lit),glassMask);
     }
 
-    vec3 filmStack(vec2 uv, vec2 grid, vec3 bare) {
-      // Bowed sheets in front of a common emitter field. Blur grows with the
-      // sheet overlap; low frequencies and edge spill survive the diffusion.
-      float bow = .025*sin(uv.y*3.15+.38);
-      float firstEdge = uv.x-(.19+bow-.038*uv.y);
-      float secondEdge = uv.x-(.48-.55*bow+.038*uv.y);
-      float coverEdge = uv.x-(.79+.04*(1.-uv.y));
-      float lightPool = gaussian((uv.y-.84)*2.4)*gaussian((uv.x-.43)*2.2);
-      vec2 emitter = fract(grid)-.5;
-      float mottling = exp(-dot(emitter,emitter)*8.)*exp(-max(0.,firstEdge)*8.);
-      float fiber = hash(floor(uv*vec2(1300.,840.)))-.5;
-      vec3 diffuse = mix(vec3(.48,.47,.60),vec3(.69,.64,.73),uv.y);
-      diffuse += vec3(.24,.16,.23)*lightPool + .018*(mottling-.37) + .010*fiber;
-      diffuse += vec3(.025,.018,.12)*exp(-max(0.,firstEdge)*19.);
-      vec3 result = mix(bare,diffuse,smoothstep(-.001,.002,firstEdge));
-      vec3 overlap = mix(vec3(.61,.56,.62),vec3(.84,.78,.80),uv.y)+.085*lightPool;
-      overlap += .013*fiber+.045*gaussian((uv.x+.13*uv.y-.60)*9.);
-      result = mix(result,overlap,smoothstep(-.001,.002,secondEdge));
-      result *= 1.-.14*gaussian((firstEdge+.007)*86.)-.10*gaussian((secondEdge+.006)*100.);
-      result += .10*gaussian(firstEdge*360.)+.073*gaussian(secondEdge*340.);
-      // Dark display cover on the right picks up a broad reflected light card.
-      float reflection = smoothstep(.54,.58,uv.y+.52*uv.x)*
-                         (1.-smoothstep(.84,.89,uv.y+.52*uv.x));
-      vec3 cover = vec3(.135,.123,.156)+vec3(.10,.11,.12)*reflection+
-                   vec3(.09,.052,.12)*lightPool;
+    // Relative source power over the cutaway. The same row and column gains
+    // illuminate the exposed emitters and both scattering surfaces.
+    vec2 sourceGain(vec2 center) {
+      float col = .62 + .38*gaussian((center.x-17.)*.065);
+      float row = .08 + .52*smoothstep(16.,21.,center.y)
+                      + .40*gaussian((center.y-21.)*.29);
+      return vec2(col,row);
+    }
+
+    // Convolve the lattice of point emitters with two unit-energy Gaussian
+    // kernels. The separable source profile permits two 1D sums per kernel.
+    vec2 transmittedField(vec2 grid, float narrowWidth, float broadWidth) {
+      vec2 center = floor(grid)+.5;
+      vec2 offset = grid-center;
+      vec2 narrow = vec2(0.), broad = vec2(0.);
+      for (int i=-2; i<=2; ++i) {
+        float stepIndex = float(i);
+        vec2 delta = offset-stepIndex;
+        vec2 power = sourceGain(center+stepIndex);
+        narrow += power*exp(-.5*delta*delta/(narrowWidth*narrowWidth));
+        broad += power*exp(-.5*delta*delta/(broadWidth*broadWidth));
+      }
+      return vec2(narrow.x*narrow.y/(narrowWidth*narrowWidth),
+                   broad.x*broad.y/(broadWidth*broadWidth))*.159155;
+    }
+
+    vec3 filmStack(vec2 uv) {
+      // Full-stack reference is much wider than the lens close-up. Fix the
+      // grid to the backing while the two illustrated films slide across it.
+      vec2 grid = vec2(uv.x*45.+.48*uv.y, uv.y*25.-.34*uv.x);
+      vec3 bare = backlight(uv,grid,.092);
+      float firstOffset = .46*filmShift;
+      float secondOffset = .27*filmShift;
+      float bow = sin(uv.y*3.2+.20);
+      float firstEdge = uv.x-firstOffset-(.177+.020*bow+.025*uv.y);
+      float secondEdge = uv.x-secondOffset-(.415+.014*bow-.012*uv.y);
+      float coverEdge = uv.x-(.669+.018*(1.-uv.y));
+      vec2 gain = sourceGain(grid);
+      float power = gain.x*gain.y;
+      vec3 result = bare*(.40+.78*power)+vec3(.045,.013,.118)*power;
+      float radianceFalloff = exp(-max(0.,firstEdge)*23.);
+      float lift = .335+.12*(1.-radianceFalloff)+.026*bow;
+      vec2 energy = transmittedField(grid,lift,.73);
+      float room = .94+.055*uv.y-.17*gaussian((uv.y+.15*uv.x-.04)*5.);
+      float grain = hash(floor(uv*vec2(1180.,745.)))-.5;
+
+      // Diffuse venue light on the coating is neutral. The cooler transmitted
+      // contribution comes from the underlying local group of emitters.
+      vec3 pearl = vec3(.472,.438,.532)*room;
+      pearl += vec3(.236,.167,.379)*sqrt(energy.x);
+      pearl += .009*grain+vec3(.035,.012,.105)*radianceFalloff;
+      float direct = .09*exp(-max(0.,firstEdge)*26.);
+      float firstBottom = .928+.020*(uv.x-firstOffset)+.005*sin((uv.x-firstOffset)*5.)-uv.y;
+      float onFirst = smoothstep(-.001,.001,firstEdge)*smoothstep(-.001,.001,firstBottom);
+      result = mix(result,mix(pearl,result,direct),onFirst);
+
+      vec3 overlap = vec3(.616,.548,.578)*room;
+      overlap += vec3(.271,.224,.297)*sqrt(energy.y);
+      overlap += .008*grain + .045*gaussian((uv.x-secondOffset+.13*uv.y-.55)*8.);
+      float secondBottom = .945+.012*(uv.x-secondOffset)-uv.y;
+      float onSecond = smoothstep(-.001,.001,secondEdge)*smoothstep(-.001,.001,secondBottom);
+      result = mix(result,overlap,onSecond);
+      result *= 1.-.16*gaussian((firstEdge+.008)*105.)*smoothstep(0.,.01,firstBottom)
+                  -.09*gaussian((secondEdge+.004)*155.)*smoothstep(0.,.01,secondBottom);
+      result += onFirst*(.055*gaussian(firstEdge*390.)+.06*gaussian(firstBottom*410.));
+      result += onSecond*(.040*gaussian(secondEdge*430.)+.06*gaussian(secondBottom*410.));
+
+      // Oblique room light reflected in the dark cover. The broad soft panes
+      // are reflected surroundings, independent of the lamp grid below it.
+      float horizon = uv.y+.46*uv.x;
+      float panes = smoothstep(.46,.49,horizon)*(1.-smoothstep(.91,.95,horizon));
+      float frames = smoothstep(.015,.070,abs(fract(6.5*uv.x-.33*uv.y)-.50));
+      vec3 cover = vec3(.098,.084,.135)*room;
+      cover += panes*frames*mix(vec3(.095,.112,.125),vec3(.145,.18,.185),uv.x)*smoothstep(-.12,.24,coverEdge);
+      cover += vec3(.10,.055,.145)*energy.y*exp(-max(0.,coverEdge)*9.);
       result = mix(result,cover,smoothstep(-.001,.002,coverEdge));
-      return result+.06*gaussian(coverEdge*360.);
+      result += .041*gaussian(coverEdge*440.);
+      float backingEdge = .968+.008*uv.x-uv.y;
+      vec3 rim = mix(vec3(.12,.115,.145),vec3(.27,.225,.31),gaussian((backingEdge+.012)*63.));
+      return mix(rim,result,smoothstep(-.001,.001,backingEdge));
     }
 
     void main() {
@@ -171,13 +224,16 @@
         gl_FragColor=vec4(face,1.);
         return;
       }
+      if (film>.5) {
+        gl_FragColor=vec4(filmStack(uv),1.);
+        return;
+      }
       vec2 study = (uv-.5)/(.81+.78*uv.x);
       vec2 crop = vec2(study.x*11.7,study.y*6.3+.56*study.x)+vec2(8.22,4.74);
       vec2 grid = mix(uv*vec2(44.,25.),crop,macroView);
       if (relief>.5) grid=uv*vec2(7.,4.);
       float aa = mix(.080,.018,max(macroView,relief));
       vec3 color = backlight(uv,grid,aa);
-      if (film>.5) color=filmStack(uv,grid,color);
       gl_FragColor=vec4(color,1.);
     }`;
   // A continuous surface from board to lens avoids a second, flat copy of the
@@ -250,7 +306,7 @@
     const quadBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER,quadBuffer);
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,0, 1,0,0, 0,1,0, 1,1,0]),gl.STATIC_DRAW);
-    const uniforms = Object.fromEntries(['projection','eye','lit','macroView','film','relief','casing']
+    const uniforms = Object.fromEntries(['projection','eye','lit','macroView','film','filmShift','relief','casing']
       .map(key => [key,gl.getUniformLocation(program,key)]));
     canvas.addEventListener('webglcontextrestored',() => { device=undefined; });
     canvas.addEventListener('webglcontextlost',event => event.preventDefault());
@@ -270,12 +326,12 @@
     return [...axis(points[1]),...axis(points[3]),...axis(raised || points[0]),...origin];
   }
 
-  function render(ctx,width,height,{points,raised,eye=[0,0],lit=false,macro=false,film=false,moving=false}={}) {
+  function render(ctx,width,height,{points,raised,eye=[0,0],lit=false,macro=false,film=false,filmShift=0,moving=false,maxPixelWidth=1400}={}) {
     if (device===undefined) device=initialize();
     if (!device || device.gl.isContextLost()) return false;
     const {canvas,gl,uniforms,position,quadBuffer}=device;
     // Keep the settled surface supersampled; use one sample per CSS pixel while orbiting.
-    const scale=Math.min(moving ? 1 : 1.5,1400/width);
+    const scale=Math.min(moving ? 1 : 1.5,maxPixelWidth/width);
     const w=Math.round(width*scale), h=Math.round(height*scale);
     if (canvas.width!==w || canvas.height!==h) { canvas.width=w; canvas.height=h; }
     gl.viewport(0,0,w,h);
@@ -284,6 +340,7 @@
     gl.uniform1f(uniforms.lit,Number(lit));
     gl.uniform1f(uniforms.macroView,Number(macro));
     gl.uniform1f(uniforms.film,Number(film));
+    gl.uniform1f(uniforms.filmShift,filmShift);
     gl.uniform1f(uniforms.relief,Number(Boolean(raised)));
     gl.uniform1f(uniforms.casing,0);
     gl.uniformMatrix4fv(uniforms.projection,false,surfaceProjection(width,height,points,raised));

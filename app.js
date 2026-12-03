@@ -124,11 +124,11 @@
     }
   }
 
-  function openCloseup(id, scroll = true) {
+  function openCloseup(id, macro = false) {
     selectPart(id);
-    model.setDetailView(true);
-    model.setView('front');
-    if (scroll) stage.closest('.stage').scrollIntoView({block: 'start', behavior: reduce.matches ? 'instant' : 'smooth'});
+    model.setDetailView(true, macro);
+    model.setView(macro ? 'angle' : 'front');
+    stage.closest('.stage').scrollIntoView({block: 'start', behavior: reduce.matches ? 'instant' : 'smooth'});
     stage.querySelector('canvas').focus({preventScroll: true});
   }
 
@@ -233,7 +233,7 @@
     onStage(id) { signalStage = id; model?.setSignalStage(id); }
   });
   referenceViewer = window.TVReferences?.mount(document.getElementById('references'), {
-    onOpenPart: id => openCloseup(id),
+    onOpenPart: openCloseup,
     onBacklightState: setBacklightLit
   });
 
