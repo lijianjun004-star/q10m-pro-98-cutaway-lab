@@ -4,6 +4,15 @@
   const cache = new Map();
   const boardTypes = new Set(['processor', 'driver', 'power']);
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  let backlightLit = false;
+
+  function setBacklightLit(enabled) {
+    const lit = Boolean(enabled);
+    if (lit === backlightLit) return false;
+    backlightLit = lit;
+    cache.delete('backlight:front');
+    return true;
+  }
 
   function box(ctx, x, y, width, height, radius, fill, edge) {
     ctx.beginPath();
@@ -331,48 +340,78 @@
   }
 
   function drawOptics(ctx, w, h, rear) {
-    const filmStops = rear
-      ? [[0, '#b9d3d8c9'], [.37, '#6c929fc4'], [.67, '#496f80d6'], [1, '#254553ec']]
-      : [[0, '#8dc8e6e6'], [.30, '#3f799ac9'], [.54, '#bddee4ba'], [.73, '#7385a9c9'], [1, '#314960e6']];
-    const film = linear(ctx, 0, 0, w, h * .8, filmStops);
-    surround(ctx, w, h, film, '#d0eff9c9', 3);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(4, 4, w - 8, h - 8);
-    ctx.clip();
-    for (let x = -h; x < w + h; x += 4.5) {
-      line(ctx, [[x, 4], [x + (rear ? -h * .54 : h * .83), h - 4]], '#ebfaff60', .72);
-      line(ctx, [[x + 1.6, 4], [x + 1.6 + (rear ? -h * .54 : h * .83), h - 4]], '#223f5980', .64);
+    const film = linear(ctx, rear ? w : 0, 0, rear ? 0 : w, h, [
+      [0, '#e2e5e5d6'], [.34, '#f0f0ece8'], [.70, '#d4dcdfbf'], [1, '#c1cbd0cf']
+    ]);
+    box(ctx, 0, 0, w, h, 1.2, film);
+    const satin = linear(ctx, w * .44, 0, w * .58, h, [
+      [0, '#ffffff0d'], [.27, '#f9fdff28'], [.68, '#ffffff05'], [1, '#687d8d12']
+    ]);
+    box(ctx, .6, .6, w - 1.2, h - 1.2, .8, satin);
+    line(ctx, [[.9, h - .9], [.9, .9], [w - .9, .9]], '#fbffffa8', .65);
+    line(ctx, [[w - .9, .9], [w - .9, h - .9], [.9, h - .9]], '#66777b63', .65);
+  }
+
+  function makeBacklightLens(lit) {
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 48;
+    const ctx = sprite.getContext('2d');
+    disk(ctx, 24.5, 25, 10.7, '#464b591f');
+    disk(ctx, 24, 24, 10.2, sheen(ctx, 24, 24, 10.2, '#fcffffcf', '#a1adb13b'));
+    disk(ctx, 24, 24, 8.9, sheen(ctx, 24, 24, 8.9, '#b3baba05', '#fdffff5e'));
+    box(ctx, 21.3, 23.0, 5.4, 2.0, .3, '#a09a83a0');
+    box(ctx, 22.6, 22.6, 2.8, 2.8, .3, '#8b989e');
+    disk(ctx, 20.8, 20.6, 1.55, '#ffffffc9');
+    if (lit) {
+      const light = ctx.createRadialGradient(24, 24, 0, 24, 24, 23);
+      light.addColorStop(0, '#f0faff');
+      light.addColorStop(.08, '#e2f5ff');
+      light.addColorStop(.18, '#8bcaffda');
+      light.addColorStop(.34, '#528fe482');
+      light.addColorStop(.55, '#3b6bd724');
+      light.addColorStop(.74, '#315dcc00');
+      light.addColorStop(1, '#315dcc00');
+      disk(ctx, 24, 24, 23, light);
     }
-    ctx.restore();
-    box(ctx, 7, 7, w - 14, h - 14, 2, null, '#beddea9a');
+    return sprite;
   }
 
   function drawBacklight(ctx, w, h, rear) {
-    const surface = linear(ctx, 0, 0, w, h, [[0, '#dee6ec'], [.52, '#a6c0cf'], [1, '#738e9f']]);
-    surround(ctx, w, h, surface, '#f4fcffcb', 5);
     if (rear) {
-      for (let x = w * .12; x < w * .95; x += w * .13) {
-        box(ctx, x, h * .08, w * .043, h * .83, 3, '#6c8290', '#c5d6e0');
-        for (const f of [.18, .48, .78]) screw(ctx, x + w * .021, h * f, 3.3);
+      const backing = linear(ctx, 0, 0, w * .7, h, [[0, '#cacdcf'], [.52, '#a4aaae'], [1, '#8b9398']]);
+      ctx.fillStyle = backing;
+      ctx.fillRect(0, 0, w, h);
+      box(ctx, 2.5, 2.5, w - 5, h - 5, 1, null, '#e8ebeb80');
+      for (const x of [w * .08, w * .92]) {
+        for (const y of [h * .09, h * .91]) disk(ctx, x, y, 1.4, '#687174', '#c6ccce');
       }
-      ribbon(ctx, w * .35, h * .83, w * .30, h * .085, 25);
       return;
     }
-    // Sparse representative optical cells, unrelated to the real LED or zone count.
-    const columns = 26;
-    const rows = 15;
-    const cellW = (w - 18) / columns;
-    const cellH = (h - 18) / rows;
-    const radius = Math.min(cellW, cellH) * .35;
+
+    const reflector = backlightLit
+      ? [[0, '#cbd4e4'], [.42, '#aebdd8'], [1, '#8f9fbf']]
+      : [[0, '#f5f5f0'], [.42, '#e4e6e2'], [1, '#c8cfcd']];
+    ctx.fillStyle = linear(ctx, 0, 0, w, h, reflector);
+    ctx.fillRect(0, 0, w, h);
+    line(ctx, [[1.1, h - 1.1], [1.1, 1.1], [w - 1.1, 1.1]], '#fafcf8a8', .75);
+    line(ctx, [[w - 1.1, 1.1], [w - 1.1, h - 1.1], [1.1, h - 1.1]], '#747e846b', .75);
+    for (const x of [7, w - 7]) {
+      for (const y of [7, h - 7]) disk(ctx, x, y, 1.05, '#535d66', '#cdd3d4');
+    }
+
+    // The drawing grid shows typical hardware texture, independent of product zone counts.
+    const columns = 56;
+    const rows = 31;
+    const inset = 12;
+    const cellW = (w - inset * 2) / columns;
+    const cellH = (h - inset * 2) / rows;
+    const lens = makeBacklightLens(backlightLit);
+    const spriteSize = Math.min(cellW, cellH) * .94;
     for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < columns; col++) {
-        const x = 9 + (col + .5) * cellW;
-        const y = 9 + (row + .5) * cellH;
-        box(ctx, x - cellW * .43, y - cellH * .42, cellW * .86, cellH * .84, 1.5, '#e5edf0a8', '#6e889574');
-        disk(ctx, x, y, radius, sheen(ctx, x, y, radius, '#ffffffad', '#5d8cad96'), '#eef7fb');
-        box(ctx, x - radius * .27, y - radius * .24, radius * .54, radius * .48, .5, '#3c77d3', '#a6e8ff');
-        disk(ctx, x - radius * .40, y - radius * .40, Math.max(.5, radius * .18), '#ffffffc9');
+      const y = inset + (row + .5) * cellH - spriteSize / 2;
+      for (let column = 0; column < columns; column++) {
+        const x = inset + (column + .5) * cellW - spriteSize / 2;
+        ctx.drawImage(lens, x, y, spriteSize, spriteSize);
       }
     }
   }
@@ -476,5 +515,5 @@
     return bitmap;
   }
 
-  window.TVMaterials = { makeTexture };
+  window.TVMaterials = { makeTexture, setBacklightLit };
 })();

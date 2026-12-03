@@ -11,10 +11,12 @@
   <link rel="stylesheet" href="model.css">
   <link rel="stylesheet" href="principles.css">
   <link rel="stylesheet" href="detail.css">
+  <link rel="stylesheet" href="references.css">
   <script src="materials.js" defer></script>
   <script src="depth.js" defer></script>
   <script src="model.js" defer></script>
   <script src="principles.js" defer></script>
+  <script src="references.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -24,6 +26,7 @@
       <a class="identity" href="#home" aria-label="TCL Q10M Pro 首页"><strong>TCL</strong><span></span><b>Q10M Pro</b></a>
       <nav aria-label="页面导航">
         <a href="#home" aria-current="location">影音室</a>
+        <a href="#references">实物参照</a>
         <a href="#explore">3D 剖面</a>
         <a href="#components">零件图鉴</a>
         <a href="#demos">原理演示</a>
@@ -37,10 +40,10 @@
         <div class="hero-copy">
           <p class="eyebrow"><span></span> 98 英寸 · SQD-Mini LED</p>
           <h1 id="hero-title">开启沉浸式<br><em>探索</em></h1>
-          <p class="lead">从飞船再入时的炽亮火光与深黑太空，走进 TCL Q10M Pro，看看这块巨幕如何把高光、暗部和声音带到眼前。</p>
+          <p class="lead">从真实背光照片走进巨幕内部。放大观察透镜、灯板与光学薄片，再用可旋转的模型理解各层如何协作。</p>
           <div class="hero-actions">
-            <a class="button button-main" href="#explore">进入 3D 剖面 <span aria-hidden="true">↗</span></a>
-            <a class="text-link" href="#demos" data-open-demo="contrast">体验火光与暗部 <span aria-hidden="true">→</span></a>
+            <a class="button button-main" href="#references">先看实物细节 <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="#explore">进入 3D 剖面 <span aria-hidden="true">→</span></a>
           </div>
         </div>
         <figure class="room">
@@ -56,6 +59,60 @@
         <div><dt>8,500 <small>nits</small></dt><dd>官方标称 XDR 峰值亮度</dd></div>
         <div><dt>SQD-Mini LED</dt><dd>量子点 LCD 显示系统</dd></div>
       </dl>
+    </section>
+
+    <section class="references page-width" id="references" aria-labelledby="references-title">
+      <div class="section-heading">
+        <div><p class="eyebrow"><span></span> 先看实物，再看模型</p><h2 id="references-title" tabindex="-1">真实背光，近一点看。</h2></div>
+        <p>三组原作者实拍，可放大对照。照片分别来自 QM8、X11L 与 TCL 展示样机。</p>
+      </div>
+      <div class="reference-tabs" role="group" aria-label="选择实拍参照">
+        <button type="button" data-reference="qm8" aria-pressed="true"><span>01</span> 未点亮 · 看透镜</button>
+        <button type="button" data-reference="x11l" aria-pressed="false"><span>02</span> 点亮 · 看灯阵</button>
+        <button type="button" data-reference="optics" aria-pressed="false"><span>03</span> 光学层 · 看薄片</button>
+      </div>
+      <div class="reference-workbench">
+        <figure class="reference-photo">
+          <div class="reference-photo-head"><span class="photo-badge">原作者实拍</span><span id="reference-model-label">TCL QM8 背光样件</span></div>
+          <div class="photo-viewport" id="photo-viewport" tabindex="0" aria-label="实物照片，可放大后拖动或用方向键移动">
+            <img id="reference-image" src="assets/references/qm8-backlight-sample.jpg" width="720" height="404" loading="lazy" decoding="async" alt="TCL QM8 实体背光样件，左侧白色板面分布着小型透明圆透镜，右侧是大透镜对照样件">
+            <p class="photo-loading" id="photo-loading" role="status" hidden>正在载入实拍照片…</p>
+            <p class="photo-error" id="photo-error" hidden>图片暂未载入，可通过下方原文或原图链接查看。</p>
+          </div>
+          <div class="photo-controls">
+            <div role="group" aria-label="照片缩放">
+              <button type="button" data-photo-zoom="1" aria-pressed="true">全图</button>
+              <button type="button" data-photo-zoom="2" aria-pressed="false">2×</button>
+              <button type="button" data-photo-zoom="3" aria-pressed="false">3×</button>
+            </div>
+            <a id="reference-original" href="https://i0.wp.com/cdn.dtmg.xyz/uploads/2024/12/tcl-backlight-prop-1.jpg?resize=720%2C404&amp;ssl=1" target="_blank" rel="noopener noreferrer">打开原图 ↗</a>
+          </div>
+          <figcaption>
+            <h3 id="reference-title">白色反射面上的小型透明透镜</h3>
+            <p id="reference-caption">重点看左侧 TCL 白板；右侧两条大透镜灯条是采访中的对照样件。</p>
+            <a id="reference-source" href="https://www.digitaltrends.com/home-theater/you-asked-cinematic-tv-sizes-4k-blu-ray-quality-digital-downloads/" target="_blank" rel="noopener noreferrer">Digital Trends · 2024-12-08 · 查看原文 ↗</a>
+          </figcaption>
+        </figure>
+        <aside class="reference-study" aria-label="实拍与重绘模型对照">
+          <div class="study-heading"><span class="study-badge">参照重绘 · 原理示意</span><h3 id="study-title">背光表面</h3></div>
+          <div class="study-preview">
+            <canvas id="reference-material" width="900" height="550" aria-label="依据实拍外观重绘的背光表面，非本机拆机图"></canvas>
+            <span id="study-state">未点亮</span>
+          </div>
+          <div class="study-light-controls" id="study-light-controls" role="group" aria-label="右侧模型发光状态">
+            <button type="button" data-study-light="off" aria-pressed="true">未点亮</button>
+            <button type="button" data-study-light="on" aria-pressed="false">蓝光点亮</button>
+          </div>
+          <ul class="reference-observations" id="reference-observations">
+            <li><strong>板面</strong><span>浅色反射背景，能看到实际安装开孔。</span></li>
+            <li><strong>透镜</strong><span>细小的透明圆形光学件，中心芯片更小。</span></li>
+            <li><strong>区别</strong><span>大颗高耸的圆罩属于右侧对照样件。</span></li>
+          </ul>
+          <button type="button" class="study-open" id="reference-open-model">旋转查看背光模型 ↗</button>
+          <p class="reference-scope" id="reference-scope">照片为 QM8 样件；用于校正外观，不能确定 98Q10M Pro 的灯数、间距和开孔位置。</p>
+        </aside>
+      </div>
+      <p class="figure-note">保留原照片；放大不增加原始细节。模型用于解释结构，三组实拍均不是 98Q10M Pro 拆机照片。<a href="sources.html#physical-references">查看三组照片的来源 ↗</a></p>
     </section>
 
     <section class="explore page-width" id="explore" aria-labelledby="explore-title">
@@ -86,6 +143,11 @@
             <span id="stage-part" aria-live="polite">选择一个部件，查看细节</span>
             <button type="button" id="focus-part" aria-pressed="false" disabled>零件近景</button>
           </div>
+          <div class="backlight-controls" id="backlight-controls" hidden>
+            <span>背光状态</span>
+            <div role="group" aria-label="背光模型发光状态"><button type="button" data-backlight="off" aria-pressed="true">未点亮</button><button type="button" data-backlight="on" aria-pressed="false">点亮</button></div>
+            <a href="#references" id="stage-reference-link">对照实拍 ↗</a>
+          </div>
           <div class="model" id="model" aria-label="可旋转的电视 3D 剖面">
             <span class="model-caption">结构示意 · 非实机拆解</span>
             <img class="model-placeholder" src="assets/structure-reference.webp" width="1024" height="572" loading="lazy" alt="电视结构示意，从前至后可见显示屏、光学层、背光、主板和后壳">
@@ -112,10 +174,10 @@
     <section class="components page-width" id="components" aria-labelledby="components-title">
       <div class="section-heading">
         <div><p class="eyebrow"><span></span> 看见每一层的分工</p><h2 id="components-title">零件图鉴</h2></div>
-        <p>从微透镜到电路走线，逐个观察八类部件。点击图片进入可旋转的零件近景。</p>
+        <p>背光与光学层已参照实拍调整外观。点击图片进入可旋转近景，或回到实物照片对照。</p>
       </div>
       <div class="component-grid" id="component-grid"></div>
-      <p class="figure-note">八类零件图均为原创原理示意，未采用本机拆机照片或视频帧。<a href="sources.html#image-provenance">查看图像依据与视频核查 ↗</a></p>
+      <p class="figure-note">八类模型仍为原理示意。背光与光学层参考了上方实拍外观；主板等布局尚无本机实物依据。<a href="sources.html#image-provenance">查看图像依据与视频核查 ↗</a></p>
     </section>
 
     <section class="demos page-width" id="demos" aria-labelledby="demos-title">

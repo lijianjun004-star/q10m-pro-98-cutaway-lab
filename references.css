@@ -1,0 +1,76 @@
+.references { margin-top: clamp(58px, 7vw, 100px); }
+.references .section-heading > p { max-width: 35ch; }
+.reference-tabs { display: flex; gap: 8px; margin: 0 0 14px; }
+.reference-tabs button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 11px 18px; border: 1px solid #4b4540; border-radius: 6px; background: #171716; color: #bebbb5; font-size: 13px; }
+.reference-tabs button span { font: 11px ui-monospace, monospace; opacity: .65; }
+.reference-tabs button[aria-pressed="true"] { background: #e6e0d3; border-color: #e6e0d3; color: #191c1f; }
+.reference-workbench { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); overflow: hidden; border: 1px solid #444440; border-radius: 10px; background: #141719; }
+.reference-photo { min-width: 0; margin: 0; display: flex; flex-direction: column; background: #101214; }
+.reference-photo-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 20px; border-bottom: 1px solid #ffffff15; font-size: 12px; color: #c7c8c4; }
+.photo-badge { color: #b0d1b9; letter-spacing: .08em; }
+.photo-badge::before { content: ""; display: inline-block; vertical-align: 1px; margin-right: 7px; width: 5px; height: 5px; border-radius: 50%; background: #9ac8a6; }
+.photo-viewport { position: relative; display: grid; place-items: center; overflow: hidden; min-height: 280px; aspect-ratio: 1.6; background: #07090b; touch-action: pan-y; }
+.photo-viewport img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; transform-origin: center; }
+.photo-viewport[data-zoomed="true"] { cursor: grab; touch-action: none; }
+.photo-viewport[data-dragging="true"] { cursor: grabbing; }
+.photo-error { position: absolute; margin: 30px; font-size: 13px; color: #eed9bb; }
+.photo-loading { position: absolute; margin: 25px; color: #b4c4be; font-size: 13px; }
+.photo-controls button:disabled { opacity: .45; cursor: wait; }
+.photo-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px; border-block: 1px solid #ffffff12; }
+.photo-controls > div, .study-light-controls { display: flex; gap: 4px; }
+.photo-controls button, .study-light-controls button, .backlight-controls button { min-height: 44px; min-width: 44px; padding: 7px 12px; border: 1px solid #465050; border-radius: 5px; color: #cad1d0; background: #1c2224; font-size: 12px; }
+.photo-controls button[aria-pressed="true"], .study-light-controls button[aria-pressed="true"], .backlight-controls button[aria-pressed="true"] { border-color: #a3b9b1; color: #f4fffa; background: #33413c; }
+.photo-controls a { min-height: 44px; display: inline-flex; align-items: center; color: #ccc6b7; font-size: 12px; text-underline-offset: 4px; }
+.reference-photo figcaption { padding: 18px 22px 22px; }
+.reference-photo figcaption h3 { margin: 0 0 6px; font-size: 18px; font-weight: 550; color: #ebece7; }
+.reference-photo figcaption p { margin: 0 0 8px; font-size: 13px; line-height: 1.8; color: #a8afad; }
+.reference-photo figcaption a { display: inline-flex; align-items: center; min-height: 44px; font-size: 12px; color: #d7c6a6; text-decoration: none; }
+.reference-photo figcaption a:hover { text-decoration: underline; }
+.reference-study { min-width: 0; padding: 22px; border-left: 1px solid #ffffff14; background: #191e20; }
+.study-heading { display: flex; flex-direction: column; gap: 7px; }
+.study-badge { font-size: 11px; letter-spacing: .05em; color: #b7c5c4; }
+.study-heading h3 { font-size: 24px; line-height: 1.3; margin: 0; font-weight: 550; }
+.study-preview { position: relative; margin: 15px 0 10px; border: 1px solid #52606150; border-radius: 5px; overflow: hidden; background: radial-gradient(ellipse at center, #2f383a, #111719); }
+.study-preview canvas { width: 100%; height: auto; display: block; aspect-ratio: 900 / 550; }
+#study-state { position: absolute; right: 10px; bottom: 8px; font-size: 10px; color: #e3e7e3; background: #11191bcd; padding: 2px 6px; border-radius: 2px; }
+.study-light-controls { margin: 0 0 14px; }
+.study-light-controls button { flex: 1; }
+.reference-observations { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 10px; }
+.reference-observations li { display: grid; grid-template-columns: 38px 1fr; gap: 10px; font-size: 12px; line-height: 1.75; color: #bac2c0; }
+.reference-observations strong { color: #e3e8e3; font-weight: 500; }
+.study-open { display: block; width: 100%; min-height: 46px; border: 1px solid #b9c6b9; border-radius: 5px; color: #101b17; background: #c7d2c5; padding: 9px 14px; text-align: left; font-size: 13px; }
+.study-open:hover { background: #dce6d9; }
+.reference-scope { font-size: 11px; color: #a8b1b0; line-height: 1.8; margin: 13px 0 0; }
+.backlight-controls { display: flex; align-items: center; gap: 10px; padding: 10px 15px; border-bottom: 1px solid #ffffff13; background: #1a2224; font-size: 11px; color: #b7c4c4; }
+.backlight-controls > div { display: flex; gap: 5px; }
+.backlight-controls a { display: inline-flex; align-items: center; margin-left: auto; min-height: 44px; color: #d4cfb9; white-space: nowrap; text-decoration: none; }
+.part-photo-link { width: 100%; margin-bottom: 6px; text-align: left; border: 1px solid #638274; background: #1f3029; color: #cce8d7; }
+.part-photo-link:hover { background: #324d3f; }
+@media (max-width: 1050px) {
+  .reference-workbench { grid-template-columns: minmax(0, 1.1fr) minmax(280px, 1fr); }
+  .reference-study { padding: 18px; }
+  .header-inner nav { gap: 20px; }
+}
+@media (max-width: 790px) {
+  .reference-workbench { grid-template-columns: minmax(0, 1fr); }
+  .reference-study { border-left: 0; border-top: 1px solid #ffffff15; }
+  .study-preview { max-width: 520px; }
+  .reference-photo figcaption { padding: 16px 18px; }
+  .reference-study { padding: 20px 18px; }
+  .reference-tabs button { flex: 1; justify-content: center; padding: 10px; gap: 6px; }
+}
+@media (max-width: 600px) {
+  .header-inner nav { gap: 9px; min-width: 0; overflow-x: auto; }
+  .header-inner nav a { min-height: 44px; font-size: 11px; }
+  .reference-tabs { gap: 5px; }
+  .reference-tabs button { display: block; padding: 9px 6px; font-size: 11px; line-height: 1.5; }
+  .reference-tabs button span { display: block; font-size: 10px; margin-bottom: 4px; }
+  .reference-photo-head { padding: 12px; font-size: 11px; gap: 6px; }
+  .photo-viewport { min-height: 230px; aspect-ratio: 1.4; }
+  .photo-controls { padding: 8px 12px; }
+  .reference-photo figcaption h3 { font-size: 17px; }
+  .reference-observations li { font-size: 13px; }
+  .backlight-controls { padding: 7px 10px; gap: 6px; }
+  .backlight-controls button { padding-inline: 8px; }
+  .backlight-controls a { font-size: 10px; }
+}

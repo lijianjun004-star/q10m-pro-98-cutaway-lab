@@ -12,11 +12,19 @@
 
 ## 原理示意的范围
 
-本项目使用原创 3D 剖面与零部件示意呈现光路、信号路径和声道功能。目前可核实的公开资料未提供 98Q10M Pro 的拆机爆炸图或内部布局。光学层厚度、灯阵行列、板卡外形与位置、芯片封装及编号、走线、扬声器腔体与安装位置均按教学需要示意。
+本项目使用原创 3D 剖面与零部件示意呈现光路、信号路径和声道功能。目前可核实的公开资料未提供 98Q10M Pro 的拆机爆炸图或内部布局。八类部件仍用于原理教学。主板、电源板、驱动板、扬声器和金属背板的外观及装配位置为原创示意，光学层厚度和背光网格也按教学需要简化。
+
+## 实拍参考与适用范围
+
+这一版参考三组 TCL 实拍资料，通过 Canvas 重新绘制背光的反射底板、透镜轮廓和点亮效果，并调整光学薄膜的错层外观。照片以原发布图像呈现，可辅助理解背光和光学叠层的外观。98Q10M Pro 的透镜规格、灯珠数量、分区在板上的排布、光学层数及装配位置仍需实机资料确认；官方 8,052 分区规格不等于已知灯珠数量。
+
+- **TCL QM8 背光样件。** Digital Trends，2024-12-08。Caleb Denison 采访 TCL 的 Bruce Walker，图片由 Digital Trends 发布。左侧白色板件取自 QM8，可见成排的小型透明透镜和板面开孔。右侧为访谈中的对照样件。 [原文](https://www.digitaltrends.com/home-theater/you-asked-cinematic-tv-sizes-4k-blu-ray-quality-digital-downloads/) · [原发布图片](https://i0.wp.com/cdn.dtmg.xyz/uploads/2024/12/tcl-backlight-prop-1.jpg?resize=720%2C404&ssl=1)
+- **TCL X11L 裸背光近摄。** Tweakers，Sjef Weller，2026-06-08。照片摄于 TCL 展示活动，可见工作中的密集蓝色光点和每个透镜周围的亮环。照片用于参照点亮时的视觉效果，展示样件尺寸及对应分区数无法由这张近照确定。 [原文](https://tweakers.net/reviews/14738/tcl-x11l-rm9l-en-c8l-tv-talloze-zones-superfelle-hdr-highlights.html) · [原发布图片](https://tweakers.net/i/EMhfVp2BWJHp6pWw7PcvOz83ag0%3D/656x/filters%3Astrip_icc%28%29%3Astrip_exif%28%29/i/2008181416.jpeg?f=imagenormal)
+- **TCL Mini LED 光学叠层展示。** TechRadar，James Davidson，2025-05-18，图片署名 Future。现场照片左侧可见点亮的蓝光背光板，中间是白色和粉色的透光薄片，边缘彼此错开，右侧为黑色显示面板，可见现场反射。这组实拍用于参考薄膜的透光与叠放外观。展示样机型号和尺寸尚未核实，薄片颜色无法辨明各片功能或确认 98Q10M Pro 的层数。 [原文](https://www.techradar.com/televisions/how-far-mini-led-tv-tech-has-come-in-9-years-and-the-dark-side-of-netflix-what-i-learned-on-my-visit-with-tcl) · [原发布图片](https://cdn.mos.cms.futurecdn.net/LFysTF6z6tbDrvQZcrFKG5.jpg)
 
 ## 视频与图像追溯核查（2026-12-03）
 
-当前八类零件纹理由代码原创绘制，用于原理教学。绘制过程未使用视频截图或 98Q10M Pro 实机拆机照片，没有可追溯到具体视频帧的几何依据。
+以下核查覆盖字幕、标题与简介，视频画面未核对。站内八类零件均为代码绘制的原理示意，没有可追溯到具体视频帧或 98Q10M Pro 实机拆机照片的几何依据。
 
 - **Q10M Pro 实机测试（上）。** 读取到的中文字幕在 00:40.373 提到测试机为 75Q10M Pro。此次核对了带时间戳的字幕，未核对视频画面，无法佐证 98 英寸版内部结构。 [YouTube 00:40](https://www.youtube.com/watch?v=Xk1RLoulQCQ&t=40s)
 - **Q10M Pro 测试体验（下）。** 读取到的中文字幕在 00:09.442 提到 2.1.2，与上列发布会报道的 2.2.2 有出入。此次仅核对字幕，差异原因待核，页面规格仍沿用发布会报道。 [YouTube 00:09](https://www.youtube.com/watch?v=7UUFvgX3ZQQ&t=9s)

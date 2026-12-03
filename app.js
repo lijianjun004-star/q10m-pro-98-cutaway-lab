@@ -3,7 +3,7 @@
 
   if (!window.TVModel || !window.TVPrinciples || !window.TVMaterials || !window.TVDepth) return;
 
-  const sections = ['home', 'explore', 'components', 'demos'];
+  const sections = ['home', 'references', 'explore', 'components', 'demos'];
   const list = document.getElementById('part-list');
   const detail = document.getElementById('part-detail');
   const overview = [...detail.childNodes];
@@ -15,6 +15,8 @@
   const modeButtons = document.querySelectorAll('[data-mode]');
   const angleButtons = document.querySelectorAll('[data-view]');
   const navLinks = document.querySelectorAll('.site-header nav a');
+  const backlightControls = document.getElementById('backlight-controls');
+  const lightButtons = document.querySelectorAll('[data-backlight]');
   const partButtons = new Map();
   const galleryCanvases = new Map();
   const parts = window.TVPrinciples.parts;
@@ -26,8 +28,8 @@
   };
   const surfaceDetails = {
     lcd: ['细边框 · 像素成像面', '观察面板边缘与成像表面。像素结构由下方光学演示放大呈现。'],
-    optics: ['叠层边缘 · 导光纹理', '用半透明叠层表现量子点与匀光膜的工作关系，层数和厚度为示意。'],
-    backlight: ['蓝光芯片 · 微透镜阵列', '用局部灯阵呈现芯片和透镜的关系，图中灯珠数量不对应整机 8,052 分区。'],
+    optics: ['透光薄片 · 柔和表面', '参照 TCL 展示实拍的薄片与透光外观调整；本机实际层数、厚度和各膜位置仍未知。'],
+    backlight: ['浅色反射面 · 透明小透镜', '参照 QM8 和 X11L 实拍调整板面、透镜与发光观感。灯阵数量、间距与开孔位置仍为示意，不对应整机 8,052 分区。'],
     processor: ['处理器 · 接口 · 电路分区', '用典型主板的功能区域说明处理芯片和接口的关系，走线与布局尚未获本机实物验证。'],
     driver: ['驱动通道 · 排线接口', '重复的驱动单元表达分区控制关系，芯片封装和通道排布为示意。'],
     power: ['电容 · 变压器 · 散热片', '观察供电模块的典型元件及区域分隔，不对应本机真实电源板布局。'],
@@ -46,6 +48,25 @@
   let observer;
   let detailView = false;
   let currentMode = 'exploded';
+  let backlightLit = false;
+  let referenceViewer;
+
+  function setBacklightLit(value) {
+    backlightLit = Boolean(value);
+    if (model) model.setBacklightLit(backlightLit);
+    else {
+      window.TVMaterials.setBacklightLit(backlightLit);
+      drawCard('backlight');
+    }
+    for (const button of lightButtons) button.setAttribute('aria-pressed', String((button.dataset.backlight === 'on') === backlightLit));
+    referenceViewer?.setBacklightLit(backlightLit);
+  }
+
+  function showReference(id) {
+    referenceViewer?.showForPart(id, backlightLit);
+    document.getElementById('references').scrollIntoView({block: 'start', behavior: reduce.matches ? 'instant' : 'smooth'});
+    document.getElementById('references-title').focus({preventScroll: true});
+  }
 
   function updateStage() {
     stageLabel.textContent = detailView ? '零件近景' : currentMode === 'exploded' ? '爆炸分层' : '整机剖面';
@@ -53,6 +74,7 @@
     focusButton.disabled = !selected;
     focusButton.textContent = detailView ? '返回整机' : '零件近景';
     focusButton.setAttribute('aria-pressed', String(detailView));
+    backlightControls.hidden = selected !== 'backlight';
     for (const control of modeButtons) control.setAttribute('aria-pressed', String(!detailView && control.dataset.mode === currentMode));
   }
 
@@ -69,6 +91,7 @@
       onMaterialReady: id => { if (galleryCanvases.has(id)) drawCard(id); }
     });
     stage.querySelector('.model-placeholder')?.remove();
+    model.setBacklightLit(backlightLit);
     if (signalStage) model.setSignalStage(signalStage);
     observer?.disconnect();
     return model;
@@ -117,7 +140,11 @@
 
     const part = parts[id];
     const facts = document.createElement('dl');
-    for (const [label, content] of [['图像依据', '原创原理示意，未采用本机拆机照片或视频帧。零件外形与布局尚待实物核实。'], ['可见细节', surfaceDetails[id][1]], ['工作原理', part.principle], ['整机分工', part.role]]) {
+    const hasPhotoReference = id === 'backlight' || id === 'optics';
+    const imageBasis = hasPhotoReference
+      ? '已参照其他 TCL 型号或展示样机的实拍修正外观。下方可打开原照片对照；本模型仍不是 98Q10M Pro 精确拆机还原。'
+      : '原创原理示意，未采用本机拆机照片或视频帧。零件外形与布局尚待实物核实。';
+    for (const [label, content] of [['图像依据', imageBasis], ['可见细节', surfaceDetails[id][1]], ['工作原理', part.principle], ['整机分工', part.role]]) {
       const fact = document.createElement('div');
       fact.append(textElement('dt', label), textElement('dd', content));
       facts.append(fact);
@@ -126,6 +153,12 @@
     closeup.type = 'button';
     closeup.addEventListener('click', () => openCloseup(id));
     detail.replaceChildren(textElement('span', part.tag, 'detail-tag'), textElement('h3', part.name), textElement('p', part.description), closeup, facts);
+    if (hasPhotoReference) {
+      const photo = textElement('button', '打开真实照片，对照这个部件 ↗', 'detail-closeup part-photo-link');
+      photo.type = 'button';
+      photo.addEventListener('click', () => showReference(id));
+      closeup.after(photo);
+    }
     const evidenceLink = textElement('a', '查看图像依据与视频核查 →', 'text-link');
     evidenceLink.href = 'sources.html#image-provenance';
     detail.append(evidenceLink);
@@ -181,7 +214,8 @@
       visual.append(textElement('span', String(index + 1).padStart(2, '0'), 'component-index'), canvas, textElement('span', '↗', 'component-arrow'));
       const copy = document.createElement('div');
       copy.className = 'component-copy';
-      copy.append(textElement('h3', shortNames[id]), textElement('p', surfaceDetails[id][0]), textElement('span', '原理示意 · 非拆机实拍', 'component-evidence'));
+      const badge = id === 'backlight' || id === 'optics' ? '有实拍参照 · 模型为示意' : '原理示意 · 非拆机实拍';
+      copy.append(textElement('h3', shortNames[id]), textElement('p', surfaceDetails[id][0]), textElement('span', badge, 'component-evidence'));
       button.append(visual, copy);
       button.addEventListener('click', () => openCloseup(id));
       gallery.append(button);
@@ -192,6 +226,10 @@
 
   const demos = window.TVPrinciples.mount(document.getElementById('principles'), {
     onStage(id) { signalStage = id; model?.setSignalStage(id); }
+  });
+  referenceViewer = window.TVReferences?.mount(document.getElementById('references'), {
+    onOpenPart: id => openCloseup(id),
+    onBacklightState: setBacklightLit
   });
 
   function updateSection() {
@@ -210,6 +248,7 @@
     if (link.dataset.openDemo) demos.show(link.dataset.openDemo);
     if (link.hash === '#sources') document.getElementById('sources').open = true;
     if (link.hash === '#explore') { mountModel(); document.getElementById('explore-title').focus({preventScroll: true}); }
+    if (link.hash === '#references') document.getElementById('references-title').focus({preventScroll: true});
     if (link.hash === '#demos') document.getElementById('demos-title').focus({preventScroll: true});
   });
 
@@ -221,6 +260,8 @@
     updateStage();
   });
   for (const button of angleButtons) button.addEventListener('click', () => mountModel().setView(button.dataset.view));
+  for (const button of lightButtons) button.addEventListener('click', () => setBacklightLit(button.dataset.backlight === 'on'));
+  document.getElementById('stage-reference-link').addEventListener('click', () => referenceViewer?.showForPart('backlight', backlightLit));
   focusButton.addEventListener('click', () => {
     if (selected) {
       if (detailView) { model.setDetailView(false); model.setView('angle'); }

@@ -3,8 +3,8 @@
 
   const parts = [
     { id: 'lcd', label: '液晶面板', pin: [.16, .83], mobilePin: [.16, .89], anchor: [.45, .22], position: [0, 0, 225], size: [474, 272, 8], cut: .44, sectionZ: 27 },
-    { id: 'optics', label: '量子点与光学膜', pin: [.36, .15], mobilePin: [.17, .10], anchor: [.91, .82], position: [0, 0, 114], size: [462, 260, 8], cut: .54, sectionZ: 19 },
-    { id: 'backlight', label: 'Mini LED 背光', pin: [.58, .86], mobilePin: [.51, .89], anchor: [.91, .24], position: [0, 0, 10], size: [461, 258, 14], cut: .62, sectionZ: 8 },
+    { id: 'optics', label: '量子点与光学膜', pin: [.36, .15], mobilePin: [.17, .10], anchor: [.91, .82], position: [0, 0, 114], size: [462, 260, 2.5], cut: .54, sectionZ: 19 },
+    { id: 'backlight', label: 'Mini LED 背光', pin: [.58, .86], mobilePin: [.51, .89], anchor: [.91, .24], position: [0, 0, 10], size: [461, 258, 4.8], cut: .62, sectionZ: 8 },
     { id: 'processor', label: '图像处理主板', pin: [.59, .11], mobilePin: [.51, .10], anchor: [.84, .73], position: [143, 31, -124], section: [-20, 54, -13], size: [145, 149, 9] },
     { id: 'driver', label: '分区驱动板', pin: [.79, .12], mobilePin: [.83, .10], anchor: [.73, .75], position: [220, 83, -107], section: [106, 65, -13], size: [100, 65, 8] },
     { id: 'power', label: '电源板', pin: [.84, .81], mobilePin: [.86, .89], anchor: [.78, .22], position: [228, -57, -114], section: [92, -77, -13], size: [131, 107, 9] },
@@ -13,8 +13,8 @@
   ];
   const palette = {
     lcd: ['#20252a', '#89796b'],
-    optics: ['#593b33', '#ddb689'],
-    backlight: ['#46301e', '#edba7b'],
+    optics: ['#c1cace64', '#bec8cb', '#838e94'],
+    backlight: ['#929c9e', '#d0d7d7', '#858f94'],
     processor: ['#343126', '#a17649'],
     driver: ['#353533', '#a88458'],
     power: ['#3b2824', '#b08d60'],
@@ -24,7 +24,7 @@
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
   const mix = (a, b, weight) => a + (b - a) * weight;
 
-  const texture = (part, face = 'front') => window.TVMaterials.makeTexture(part, face);
+  const getTexture = (part, back = false) => window.TVMaterials.makeTexture(part, back ? 'back' : 'front');
 
   function path(ctx, points) {
     ctx.beginPath();
@@ -127,14 +127,11 @@
     container.append(canvas, leads, hotspots);
     const ctx = canvas.getContext('2d');
     const leadCtx = leads.getContext('2d');
-    if (!ctx || !leadCtx) return { setMode() {}, setSelected() {}, reset() {}, zoomBy() {}, setSignalStage() {}, setDetailView() {}, setView() {} };
+    function updateBacklightMaterial(lit) {
+      if (window.TVMaterials.setBacklightLit(lit)) options.onMaterialReady?.('backlight');
+    }
+    if (!ctx || !leadCtx) return { setMode() {}, setSelected() {}, reset() {}, zoomBy() {}, setSignalStage() {}, setDetailView() {}, setView() {}, setBacklightLit: updateBacklightMaterial };
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    const textures = {};
-    const backs = {};
-    const getTexture = (part, back = false) => {
-      const cache = back ? backs : textures;
-      return cache[part.id] ??= texture(part, back ? 'back' : 'front');
-    };
     const home = { yaw: .62, pitch: .10, zoom: 1, split: 1 };
     const now = { ...home, split: reduce.matches ? 1 : 0 };
     const goal = { ...home };
@@ -225,12 +222,12 @@
         project(x0, y1, z1), project(x1, y1, z1), project(x1, y0, z1), project(x0, y0, z1),
         project(x0, y1, z0), project(x1, y1, z0), project(x1, y0, z0), project(x0, y0, z0)
       ];
-      const [base, edge] = palette[part.id];
+      const [base, edge, underside = '#181616'] = palette[part.id];
       const faces = [
         { indices: [0, 1, 2, 3], fill: base, bounds: { x0, x1, y0, y1, z: z1, visible } },
         { indices: [7, 6, 5, 4], fill: base, back: true, bounds: { x0, x1, y0, y1, z: z0, visible } },
         { indices: [4, 5, 1, 0], fill: edge },
-        { indices: [3, 2, 6, 7], fill: '#181616' },
+        { indices: [3, 2, 6, 7], fill: underside },
         { indices: [1, 5, 6, 2], fill: base },
         { indices: [4, 0, 3, 7], fill: edge }
       ].map((face) => {
@@ -266,6 +263,8 @@
       for (const { points, fill, bounds, back, item: { part, edge } } of faces) {
         const focus = selected === part.id;
         const energized = signal === part.id;
+        const thinEdge = detailView && (part.id === 'optics' || part.id === 'backlight');
+        const emphasized = !thinEdge && (focus || energized);
         ctx.globalAlpha = 1;
         path(ctx, points);
         ctx.fillStyle = fill;
@@ -273,8 +272,8 @@
         if (bounds) paintTexture(ctx, getTexture(part, back), project, bounds, points, part.id === 'lcd', back);
         if (selected && !focus) { path(ctx, points); ctx.fillStyle = '#080b1088'; ctx.fill(); }
         path(ctx, points);
-        ctx.strokeStyle = focus || energized ? '#ffe1a9' : edge;
-        ctx.lineWidth = focus || energized ? 1.55 : .75;
+        ctx.strokeStyle = emphasized ? '#ffe1a9' : edge;
+        ctx.lineWidth = emphasized ? 1.55 : thinEdge ? .55 : .75;
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
@@ -459,7 +458,12 @@
       schedule();
     }
 
-    return { setMode, setSelected, reset, zoomBy, setSignalStage, setDetailView, setView };
+    function setBacklightLit(lit) {
+      updateBacklightMaterial(lit);
+      schedule();
+    }
+
+    return { setMode, setSelected, reset, zoomBy, setSignalStage, setDetailView, setView, setBacklightLit };
   }
 
   window.TVModel = { mount, parts: parts.map(({id, label, size}) => ({id, label, size})) };
