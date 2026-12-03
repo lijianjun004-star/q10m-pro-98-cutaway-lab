@@ -348,7 +348,7 @@
         const points = [[b.x0,b.y1],[b.x1,b.y1],[b.x1,b.y0],[b.x0,b.y0]]
           .map(([x,y]) => project(x,y,b.z1));
         macroRendered = window.TVOpticalRenderer.render(ctx,width,height,{
-          points, raised:project(b.x0,b.y1,b.z1+(b.x1-b.x0)/7),
+          points, moving, raised:project(b.x0,b.y1,b.z1+(b.x1-b.x0)/7),
           eye:[Math.sin(now.yaw)*Math.cos(now.pitch),-Math.sin(now.pitch)],
           lit:window.TVMaterials.backlightLit
         });

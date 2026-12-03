@@ -270,11 +270,12 @@
     return [...axis(points[1]),...axis(points[3]),...axis(raised || points[0]),...origin];
   }
 
-  function render(ctx,width,height,{points,raised,eye=[0,0],lit=false,macro=false,film=false}={}) {
+  function render(ctx,width,height,{points,raised,eye=[0,0],lit=false,macro=false,film=false,moving=false}={}) {
     if (device===undefined) device=initialize();
     if (!device || device.gl.isContextLost()) return false;
     const {canvas,gl,uniforms,position,quadBuffer}=device;
-    const scale=Math.min(1.5,1400/width);
+    // Keep the settled surface supersampled; use one sample per CSS pixel while orbiting.
+    const scale=Math.min(moving ? 1 : 1.5,1400/width);
     const w=Math.round(width*scale), h=Math.round(height*scale);
     if (canvas.width!==w || canvas.height!==h) { canvas.width=w; canvas.height=h; }
     gl.viewport(0,0,w,h);
