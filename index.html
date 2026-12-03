@@ -86,12 +86,15 @@
               <button type="button" data-photo-zoom="2" aria-pressed="false">2×</button>
               <button type="button" data-photo-zoom="3" aria-pressed="false">3×</button>
             </div>
-            <a id="reference-original" href="https://i0.wp.com/cdn.dtmg.xyz/uploads/2024/12/tcl-backlight-prop-1.jpg?resize=720%2C404&amp;ssl=1" target="_blank" rel="noopener noreferrer">打开原图 ↗</a>
+            <button type="button" id="photo-detail" aria-controls="photo-viewport" disabled>定位白板透镜</button>
           </div>
           <figcaption>
             <h3 id="reference-title">白色反射面上的小型透明透镜</h3>
             <p id="reference-caption">重点看左侧 TCL 白板；右侧两条大透镜灯条是采访中的对照样件。</p>
-            <a id="reference-source" href="https://www.digitaltrends.com/home-theater/you-asked-cinematic-tv-sizes-4k-blu-ray-quality-digital-downloads/" target="_blank" rel="noopener noreferrer">Digital Trends · 2024-12-08 · 查看原文 ↗</a>
+            <div class="photo-links">
+              <a id="reference-source" href="https://www.digitaltrends.com/home-theater/you-asked-cinematic-tv-sizes-4k-blu-ray-quality-digital-downloads/" target="_blank" rel="noopener noreferrer">Digital Trends · 2024-12-08 · 查看原文 ↗</a>
+              <a id="reference-original" href="https://i0.wp.com/cdn.dtmg.xyz/uploads/2024/12/tcl-backlight-prop-1.jpg?resize=720%2C404&amp;ssl=1" target="_blank" rel="noopener noreferrer">打开原图 ↗</a>
+            </div>
           </figcaption>
         </figure>
         <aside class="reference-study" aria-label="实拍与重绘模型对照">
@@ -103,6 +106,11 @@
           <div class="study-light-controls" id="study-light-controls" role="group" aria-label="右侧模型发光状态">
             <button type="button" data-study-light="off" aria-pressed="true">未点亮</button>
             <button type="button" data-study-light="on" aria-pressed="false">蓝光点亮</button>
+          </div>
+          <div class="film-shift-controls" id="film-shift-controls" hidden>
+            <label for="film-shift">抽开薄片</label>
+            <input type="range" id="film-shift" min="0" max="100" value="0" aria-controls="reference-material">
+            <output for="film-shift" id="film-shift-value">0%</output>
           </div>
           <ul class="reference-observations" id="reference-observations">
             <li><strong>板面</strong><span>浅色反射背景，能看到实际安装开孔。</span></li>
@@ -147,6 +155,7 @@
           <div class="backlight-controls" id="backlight-controls" hidden>
             <span>背光状态</span>
             <div role="group" aria-label="背光模型发光状态"><button type="button" data-backlight="off" aria-pressed="true">未点亮</button><button type="button" data-backlight="on" aria-pressed="false">点亮</button></div>
+            <button type="button" id="lens-macro" aria-pressed="false" aria-controls="model" hidden>透镜微距</button>
             <a href="#references" id="stage-reference-link">对照实拍 ↗</a>
           </div>
           <div class="model" id="model" aria-label="可旋转的电视 3D 剖面">

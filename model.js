@@ -58,7 +58,7 @@
     ctx.restore();
   }
 
-  function paintTexture(ctx, image, project, bounds, clip, lcd, back) {
+  function paintTexture(ctx, image, project, bounds, clip, lcd, back, macro = false) {
     const { x0, x1, y0, y1, z, visible } = bounds;
     const columns = lcd ? 4 : 2;
     const rows = lcd ? 3 : 2;
@@ -77,7 +77,11 @@
         const tr = projectCell(nextU, v);
         const bl = projectCell(u, nextV);
         const br = projectCell(nextU, nextV);
-        const xy = (s, t) => [(back ? 1 - s * visible : s * visible) * image.width, t * image.height];
+        const xy = (s, t) => {
+          const u = back ? 1 - s * visible : s * visible;
+          if (macro) return [(18 + u*7)/44*image.width,(10 + t*4)/25*image.height];
+          return [u*image.width,t*image.height];
+        };
         affineImage(ctx, image, [tl, tr, bl], [xy(u, v), xy(nextU, v), xy(u, nextV)]);
         affineImage(ctx, image, [tr, br, bl], [xy(nextU, v), xy(nextU, nextV), xy(u, nextV)]);
       }
@@ -139,6 +143,7 @@
     let signal = null;
     let mode = 'exploded';
     let detailView = false;
+    let lensMacro = false;
     let requestId = 0;
     let lastTime = 0;
     let width = 0;
@@ -243,32 +248,75 @@
     // remain visible during rotation. Offsets are illustrative, not measurements.
     function drawFilmStack(project, part) {
       const b = partBounds(part);
-      const layers = [-1, 0, 1];
-      if (Math.cos(now.yaw) < 0) layers.reverse();
+      const towardFront = Math.cos(now.yaw);
+      const glazing = 1 - Math.abs(towardFront * Math.cos(now.pitch));
+      const layers = towardFront >= 0 ? [-1, 0, 1] : [1, 0, -1];
       for (const layer of layers) {
-        const point = (u,v) => {
-          const curl = u*u*(.4+v*v);
-          return project(mix(b.x0,b.x1,u)*.88 + layer*19, mix(b.y1,b.y0,v)*.90 + layer*3,
-            b.z1+layer*8 + curl*(6+layer*2));
+        // Each free corner lifts slightly differently. Transmitted light accumulates
+        // through the overlapping paths; the narrow edge has no extruded sidewall.
+        const point = (u, v) => {
+          const lift = u * u * (.32 + .68 * v * v);
+          const sag = Math.sin(Math.PI * u) * (1 - .65 * v);
+          const x = mix(b.x0, b.x1, u) * .74 + layer * 43 - lift * (3 + layer);
+          const y = mix(b.y1, b.y0, v) * .89 + layer * 2 - sag * (3 + layer) + lift * 4;
+          const z = b.z1 + layer * 8 + lift * (17 + layer * 4) - sag * 4;
+          return project(x, y, z);
         };
         const outline = [];
-        for(let i=0;i<=16;i++) outline.push(point(i/16,0));
-        for(let i=1;i<=8;i++) outline.push(point(1,i/8));
-        for(let i=15;i>=0;i--) outline.push(point(i/16,1));
-        outline.push(point(0,.5));
-        const a=point(0,0), end=point(1,.65);
-        const sheen=ctx.createLinearGradient(a.x,a.y,end.x,end.y);
-        const band=.5+.24*Math.sin(now.yaw+layer*.55);
-        sheen.addColorStop(0,'rgba(151,161,180,.52)');
-        sheen.addColorStop(band-.16,'rgba(196,192,194,.64)');
-        sheen.addColorStop(band,'rgba(239,236,225,.82)');
-        sheen.addColorStop(band+.14,'rgba(207,208,210,.68)');
-        sheen.addColorStop(1,'rgba(156,168,183,.47)');
-        path(ctx,outline);
-        ctx.fillStyle=sheen;
+        for (let i = 0; i <= 16; i++) outline.push(point(i / 16, 0));
+        for (let i = 1; i <= 8; i++) outline.push(point(1, i / 8));
+        for (let i = 15; i >= 0; i--) outline.push(point(i / 16, 1));
+        outline.push(point(0, .5));
+        ctx.save();
+        path(ctx, outline);
+        ctx.clip();
+        const left = point(0, .78), right = point(1, .28);
+        const body = ctx.createLinearGradient(left.x, left.y, right.x, right.y);
+        body.addColorStop(0, 'rgba(149,144,174,.36)');
+        body.addColorStop(.27, 'rgba(187,186,201,.48)');
+        body.addColorStop(.68, 'rgba(222,218,216,.51)');
+        body.addColorStop(1, 'rgba(165,174,183,.32)');
+        ctx.fillStyle = body;
         ctx.fill();
-        ctx.strokeStyle='rgba(228,235,239,.63)';
-        ctx.lineWidth=.8;
+
+        // Broad light spilling from below the sample, as on the optical-stack
+        // display. Its warmer core stays in place while reflected bands travel.
+        const light = point(.40 - layer * .12, 1.12);
+        const top = point(.40 - layer * .12, .08);
+        const radius = Math.max(1, Math.hypot(light.x - top.x, light.y - top.y));
+        const transmitted = ctx.createRadialGradient(light.x, light.y, 0, light.x, light.y, radius);
+        transmitted.addColorStop(0, 'rgba(255,226,220,.78)');
+        transmitted.addColorStop(.32, 'rgba(242,208,221,.47)');
+        transmitted.addColorStop(.72, 'rgba(171,158,208,.19)');
+        transmitted.addColorStop(1, 'rgba(137,132,174,0)');
+        ctx.fillStyle = transmitted;
+        ctx.fill();
+
+        // Smooth angular spread of the area lamp on a satin surface. The free
+        // edge curves away from the lamp, giving a nearby darker reflection.
+        const reflectedAt = .60 + .34 * Math.sin(now.yaw + layer * .28);
+        const start = point(reflectedAt - .33, .48);
+        const end = point(reflectedAt + .21, .43 + .12 * Math.sin(now.pitch));
+        const reflection = ctx.createLinearGradient(start.x, start.y, end.x, end.y);
+        reflection.addColorStop(0, 'rgba(241,239,236,0)');
+        reflection.addColorStop(.30, 'rgba(241,239,236,.04)');
+        reflection.addColorStop(.59, 'rgba(251,246,235,.22)');
+        reflection.addColorStop(.72, 'rgba(252,250,243,.30)');
+        reflection.addColorStop(.82, 'rgba(231,237,240,.12)');
+        reflection.addColorStop(.92, 'rgba(79,81,88,.07)');
+        reflection.addColorStop(1, 'rgba(79,81,88,0)');
+        ctx.fillStyle = reflection;
+        ctx.fill();
+        ctx.restore();
+
+        path(ctx, outline);
+        const rim = ctx.createLinearGradient(left.x, left.y, right.x, right.y);
+        rim.addColorStop(0, 'rgba(224,217,244,.45)');
+        rim.addColorStop(.37, 'rgba(179,189,197,.13)');
+        rim.addColorStop(.86, 'rgba(214,228,233,.52)');
+        rim.addColorStop(1, 'rgba(249,246,240,.86)');
+        ctx.strokeStyle = rim;
+        ctx.lineWidth = .55 + .32 * glazing;
         ctx.stroke();
       }
     }
@@ -294,10 +342,21 @@
       const faces = window.TVDepth.sortFaces(shape.flatMap((item) => item.faces.map((face) => ({ ...face, item })))
         .filter(({ points }) => points.some(p => p.x >= 0) && points.some(p => p.x <= width) && points.some(p => p.y >= 0) && points.some(p => p.y <= height)));
       hitFaces = faces;
+      let macroRendered = false;
+      if (lensMacro) {
+        const b = partBounds(shape[0].part);
+        const points = [[b.x0,b.y1],[b.x1,b.y1],[b.x1,b.y0],[b.x0,b.y0]]
+          .map(([x,y]) => project(x,y,b.z1));
+        macroRendered = window.TVOpticalRenderer.render(ctx,width,height,{
+          points, moving, raised:project(b.x0,b.y1,b.z1+(b.x1-b.x0)/7),
+          eye:[Math.sin(now.yaw)*Math.cos(now.pitch),-Math.sin(now.pitch)],
+          lit:window.TVMaterials.backlightLit
+        });
+      }
       const filmDetail = detailView && selected === 'optics';
       if (filmDetail) drawFilmStack(project, shape[0].part);
       for (const { points, fill, bounds, back, item: { part, edge } } of faces) {
-        if (filmDetail) continue;
+        if (filmDetail || macroRendered) continue;
         const focus = selected === part.id;
         const energized = signal === part.id;
         const thinEdge = detailView && (part.id === 'optics' || part.id === 'backlight');
@@ -307,11 +366,11 @@
         ctx.fillStyle = fill;
         ctx.fill();
         if (bounds) {
-          const lensSurface = detailView && part.id === 'backlight' && !back &&
+          const lensSurface = detailView && !lensMacro && part.id === 'backlight' && !back &&
             window.TVOpticalRenderer.render(ctx,width,height,{
               points, eye:[Math.sin(now.yaw), -Math.sin(now.pitch)], lit:window.TVMaterials.backlightLit
             });
-          if (!lensSurface) paintTexture(ctx, getTexture(part, back), project, bounds, points, part.id === 'lcd', back);
+          if (!lensSurface) paintTexture(ctx, getTexture(part, back), project, bounds, points, part.id === 'lcd', back, lensMacro);
         }
         if (selected && !focus) { path(ctx, points); ctx.fillStyle = '#080b1088'; ctx.fill(); }
         path(ctx, points);
@@ -372,11 +431,12 @@
       schedule();
     }
 
-    function setDetailView(enabled) {
+    function setDetailView(enabled, macro = false) {
       detailView = Boolean(enabled && selected);
+      lensMacro = detailView && selected === 'backlight' && macro;
       container.dataset.detailView = String(detailView);
       goal.zoom = 1;
-      options.onViewChange?.(detailView);
+      options.onViewChange?.(detailView,lensMacro);
       schedule();
     }
 
@@ -393,6 +453,7 @@
     function setSelected(id) {
       selected = Object.hasOwn(buttons, id) ? id : null;
       if (!selected) setDetailView(false);
+      else if (lensMacro && selected !== 'backlight') setDetailView(true);
       for (const [key, button] of Object.entries(buttons)) button.setAttribute('aria-pressed', String(key === selected));
       focusSelected();
     }

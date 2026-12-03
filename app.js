@@ -46,7 +46,9 @@
   let lastPartControl;
   let signalStage = null;
   let observer;
+  const macroButton = document.getElementById('lens-macro');
   let detailView = false;
+  let lensMacro = false;
   let currentMode = 'exploded';
   let backlightLit = false;
   let referenceViewer;
@@ -70,6 +72,9 @@
 
   function updateStage() {
     stageLabel.textContent = detailView ? '零件近景' : currentMode === 'exploded' ? '爆炸分层' : '整机剖面';
+    macroButton.hidden = !detailView || selected !== 'backlight';
+    macroButton.setAttribute('aria-pressed',String(lensMacro));
+    if (lensMacro) stageLabel.textContent = '透镜微距';
     stagePart.textContent = selected ? shortNames[selected] : '选择一个部件，查看细节';
     focusButton.disabled = !selected;
     focusButton.textContent = detailView ? '返回整机' : '零件近景';
@@ -86,7 +91,7 @@
     if (model) return model;
     model = window.TVModel.mount(stage, {
       onSelect: id => selectPart(id),
-      onViewChange: enabled => { detailView = enabled; updateStage(); },
+      onViewChange: (enabled,macro) => { detailView = enabled; lensMacro = macro; updateStage(); },
       onAngleChange: setAngleState,
       onMaterialReady: id => { if (galleryCanvases.has(id)) drawCard(id); }
     });
@@ -119,11 +124,11 @@
     }
   }
 
-  function openCloseup(id, scroll = true) {
+  function openCloseup(id, macro = false) {
     selectPart(id);
-    model.setDetailView(true);
-    model.setView('front');
-    if (scroll) stage.closest('.stage').scrollIntoView({block: 'start', behavior: reduce.matches ? 'instant' : 'smooth'});
+    model.setDetailView(true, macro);
+    model.setView(macro ? 'angle' : 'front');
+    stage.closest('.stage').scrollIntoView({block: 'start', behavior: reduce.matches ? 'instant' : 'smooth'});
     stage.querySelector('canvas').focus({preventScroll: true});
   }
 
@@ -228,7 +233,7 @@
     onStage(id) { signalStage = id; model?.setSignalStage(id); }
   });
   referenceViewer = window.TVReferences?.mount(document.getElementById('references'), {
-    onOpenPart: id => openCloseup(id),
+    onOpenPart: openCloseup,
     onBacklightState: setBacklightLit
   });
 
@@ -262,6 +267,9 @@
   for (const button of angleButtons) button.addEventListener('click', () => mountModel().setView(button.dataset.view));
   for (const button of lightButtons) button.addEventListener('click', () => setBacklightLit(button.dataset.backlight === 'on'));
   document.getElementById('stage-reference-link').addEventListener('click', () => referenceViewer?.showForPart('backlight', backlightLit));
+  macroButton.addEventListener('click', () => {
+    model.setDetailView(true,!lensMacro);
+  });
   focusButton.addEventListener('click', () => {
     if (selected) {
       if (detailView) { model.setDetailView(false); model.setView('angle'); }

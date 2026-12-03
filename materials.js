@@ -340,16 +340,41 @@
   }
 
   function drawOptics(ctx, w, h, rear) {
-    const film = linear(ctx, rear ? w : 0, 0, rear ? 0 : w, h, [
-      [0, '#e2e5e5d6'], [.34, '#f0f0ece8'], [.70, '#d4dcdfbf'], [1, '#c1cbd0cf']
-    ]);
-    box(ctx, 0, 0, w, h, 1.2, film);
-    const satin = linear(ctx, w * .44, 0, w * .58, h, [
-      [0, '#ffffff0d'], [.27, '#f9fdff28'], [.68, '#ffffff05'], [1, '#687d8d12']
-    ]);
-    box(ctx, .6, .6, w - 1.2, h - 1.2, .8, satin);
-    line(ctx, [[.9, h - .9], [.9, .9], [w - .9, .9]], '#fbffffa8', .65);
-    line(ctx, [[w - .9, .9], [w - .9, h - .9], [.9, h - .9]], '#66777b63', .65);
+    // Offset the display samples as in the optical-stack photograph. Compositing
+    // the film silhouettes keeps single-sheet margins more transparent.
+    ctx.save();
+    if (rear) {
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+    }
+    for (let sheet = 0; sheet < 3; sheet++) {
+      const x = w * (.018 + sheet * .096);
+      const top = h * (.018 + sheet * .008);
+      const right = x + w * .77;
+      const bottom = h * (.975 - sheet * .006);
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.quadraticCurveTo(x + w * .56, top + h * .018, right, top + h * .004);
+      ctx.quadraticCurveTo(right - w * .009, h * .52, right + w * .006, bottom - h * .017);
+      ctx.quadraticCurveTo(x + w * .45, bottom + h * .018, x, bottom);
+      ctx.closePath();
+      const satin = linear(ctx, x, top + h * .43, right, bottom, [
+        [0, '#aeaabe69'], [.32, '#dfdbe58e'], [.59, '#d3cbd585'],
+        [.79, '#f2e8df96'], [.91, '#e4e8e57d'], [1, '#c8ced46a']
+      ]);
+      ctx.fillStyle = satin;
+      ctx.fill();
+      const spill = ctx.createRadialGradient(w * .46, h, 0, w * .46, h, h * .89);
+      spill.addColorStop(0, '#ffe1ddc9');
+      spill.addColorStop(.48, '#ded1ef44');
+      spill.addColorStop(1, '#afa6c500');
+      ctx.fillStyle = spill;
+      ctx.fill();
+      ctx.strokeStyle = '#ececf17a';
+      ctx.lineWidth = .45;
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function makeBacklightLens(lit) {
