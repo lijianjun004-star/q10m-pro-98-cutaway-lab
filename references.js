@@ -75,14 +75,18 @@
       const metadata = window.TVModel.parts.find(part => part.id === entry.part);
       const ctx = material.getContext('2d');
       if (!ctx || !metadata) return;
-      const source = window.TVMaterials.makeTexture(metadata);
-      ctx.clearRect(0, 0, material.width, material.height);
-      const scale = Math.min((material.width - 76) / source.width, (material.height - 88) / source.height);
-      const width = source.width * scale, height = source.height * scale;
-      ctx.save();
-      ctx.shadowColor = '#0009'; ctx.shadowBlur = 25; ctx.shadowOffsetY = 14;
-      ctx.drawImage(source, (material.width - width) / 2, (material.height - height) / 2, width, height);
-      ctx.restore();
+      const optics = entry.part === 'optics';
+      const rendered = window.TVOpticalRenderer.render(ctx,material.width,material.height,{
+        macro:true, eye:[.48,-.14], lit:optics || lit, film:optics
+      });
+      if (!rendered) {
+        const source = window.TVMaterials.makeTexture(metadata);
+        const scale = Math.min((material.width-76)/source.width,(material.height-88)/source.height);
+        const w = source.width*scale, h = source.height*scale;
+        ctx.clearRect(0,0,material.width,material.height);
+        ctx.drawImage(source,(material.width-w)/2,(material.height-h)/2,w,h);
+      }
+      get('study-title').textContent = (optics ? '光学薄膜' : '背光表面') + (rendered ? ' · 局部示意' : '');
       get('study-state').textContent = entry.part === 'optics' ? '薄膜外观示意' : lit ? '蓝光点亮 · 模拟' : '未点亮';
       material.setAttribute('aria-label', entry.part === 'optics' ? '参照实拍外观绘制的光学薄膜示意，非本机拆机照片' : `参照实拍外观绘制的背光示意，${lit ? '蓝光点亮' : '未点亮'}，非本机拆机照片`);
     }
@@ -138,7 +142,7 @@
       for (const button of referenceButtons) button.setAttribute('aria-pressed', String(button.dataset.reference === id));
       setZoom(1);
       if (entry.part === 'backlight') callbacks.onBacklightState?.(entry.lit);
-      drawMaterial();
+      if (entry.part !== 'backlight' || !callbacks.onBacklightState) drawMaterial();
     }
 
     picture.onerror = () => { get('photo-error').hidden = false; };
@@ -173,7 +177,15 @@
       updatePhotoTransform();
     });
     window.addEventListener('resize', updatePhotoTransform, {passive: true});
-    drawMaterial();
+    if ('IntersectionObserver' in window) {
+      const firstPaint = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          drawMaterial();
+          firstPaint.disconnect();
+        }
+      }, {rootMargin: '200px'});
+      firstPaint.observe(material);
+    } else drawMaterial();
     return {
       setBacklightLit,
       showForPart(part, state = lit) { choose(part === 'optics' ? 'optics' : state ? 'x11l' : 'qm8'); },

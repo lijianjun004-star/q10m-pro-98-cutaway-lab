@@ -239,6 +239,40 @@
       return { part, faces, endpoint, edge };
     }
 
+    // Spread the demonstration sheets in detail view so their edges and overlap
+    // remain visible during rotation. Offsets are illustrative, not measurements.
+    function drawFilmStack(project, part) {
+      const b = partBounds(part);
+      const layers = [-1, 0, 1];
+      if (Math.cos(now.yaw) < 0) layers.reverse();
+      for (const layer of layers) {
+        const point = (u,v) => {
+          const curl = u*u*(.4+v*v);
+          return project(mix(b.x0,b.x1,u)*.88 + layer*19, mix(b.y1,b.y0,v)*.90 + layer*3,
+            b.z1+layer*8 + curl*(6+layer*2));
+        };
+        const outline = [];
+        for(let i=0;i<=16;i++) outline.push(point(i/16,0));
+        for(let i=1;i<=8;i++) outline.push(point(1,i/8));
+        for(let i=15;i>=0;i--) outline.push(point(i/16,1));
+        outline.push(point(0,.5));
+        const a=point(0,0), end=point(1,.65);
+        const sheen=ctx.createLinearGradient(a.x,a.y,end.x,end.y);
+        const band=.5+.24*Math.sin(now.yaw+layer*.55);
+        sheen.addColorStop(0,'rgba(151,161,180,.52)');
+        sheen.addColorStop(band-.16,'rgba(196,192,194,.64)');
+        sheen.addColorStop(band,'rgba(239,236,225,.82)');
+        sheen.addColorStop(band+.14,'rgba(207,208,210,.68)');
+        sheen.addColorStop(1,'rgba(156,168,183,.47)');
+        path(ctx,outline);
+        ctx.fillStyle=sheen;
+        ctx.fill();
+        ctx.strokeStyle='rgba(228,235,239,.63)';
+        ctx.lineWidth=.8;
+        ctx.stroke();
+      }
+    }
+
     function draw(time) {
       requestId = 0;
       const elapsed = lastTime ? time - lastTime : 16;
@@ -260,7 +294,10 @@
       const faces = window.TVDepth.sortFaces(shape.flatMap((item) => item.faces.map((face) => ({ ...face, item })))
         .filter(({ points }) => points.some(p => p.x >= 0) && points.some(p => p.x <= width) && points.some(p => p.y >= 0) && points.some(p => p.y <= height)));
       hitFaces = faces;
+      const filmDetail = detailView && selected === 'optics';
+      if (filmDetail) drawFilmStack(project, shape[0].part);
       for (const { points, fill, bounds, back, item: { part, edge } } of faces) {
+        if (filmDetail) continue;
         const focus = selected === part.id;
         const energized = signal === part.id;
         const thinEdge = detailView && (part.id === 'optics' || part.id === 'backlight');
@@ -269,7 +306,13 @@
         path(ctx, points);
         ctx.fillStyle = fill;
         ctx.fill();
-        if (bounds) paintTexture(ctx, getTexture(part, back), project, bounds, points, part.id === 'lcd', back);
+        if (bounds) {
+          const lensSurface = detailView && part.id === 'backlight' && !back &&
+            window.TVOpticalRenderer.render(ctx,width,height,{
+              points, eye:[Math.sin(now.yaw), -Math.sin(now.pitch)], lit:window.TVMaterials.backlightLit
+            });
+          if (!lensSurface) paintTexture(ctx, getTexture(part, back), project, bounds, points, part.id === 'lcd', back);
+        }
         if (selected && !focus) { path(ctx, points); ctx.fillStyle = '#080b1088'; ctx.fill(); }
         path(ctx, points);
         ctx.strokeStyle = emphasized ? '#ffe1a9' : edge;

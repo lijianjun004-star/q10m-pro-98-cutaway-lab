@@ -388,8 +388,9 @@
       return;
     }
 
+    if (window.TVOpticalRenderer.render(ctx,w,h,{lit:backlightLit})) return;
     const reflector = backlightLit
-      ? [[0, '#cbd4e4'], [.42, '#aebdd8'], [1, '#8f9fbf']]
+      ? [[0, '#252876'], [.42, '#202065'], [1, '#15164b']]
       : [[0, '#f5f5f0'], [.42, '#e4e6e2'], [1, '#c8cfcd']];
     ctx.fillStyle = linear(ctx, 0, 0, w, h, reflector);
     ctx.fillRect(0, 0, w, h);
@@ -515,5 +516,5 @@
     return bitmap;
   }
 
-  window.TVMaterials = { makeTexture, setBacklightLit };
+  window.TVMaterials = { makeTexture, setBacklightLit, get backlightLit() { return backlightLit; } };
 })();
