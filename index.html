@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#110f0f">
-  <meta name="description" content="探索 98 英寸 TCL Q10M Pro 的交互式 3D 剖面。拆解八个部件，观看信号协同、分区控光、光学和声学原理。">
+  <meta name="description" content="通过 3D 原理示意了解 98 英寸 TCL Q10M Pro 的八类功能模块，观看信号协同、分区控光、光学和声学演示，并查阅资料依据。">
   <title>98 英寸 TCL Q10M Pro · 3D 剖面探索</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="model.css">
   <link rel="stylesheet" href="principles.css">
+  <link rel="stylesheet" href="detail.css">
+  <script src="materials.js" defer></script>
+  <script src="depth.js" defer></script>
   <script src="model.js" defer></script>
   <script src="principles.js" defer></script>
   <script src="app.js" defer></script>
@@ -22,6 +25,7 @@
       <nav aria-label="页面导航">
         <a href="#home" aria-current="location">影音室</a>
         <a href="#explore">3D 剖面</a>
+        <a href="#components">零件图鉴</a>
         <a href="#demos">原理演示</a>
       </nav>
     </div>
@@ -49,15 +53,15 @@
       </div>
       <dl class="spec-strip" aria-label="98 英寸版规格">
         <div><dt>8,052</dt><dd>万象分区</dd></div>
-        <div><dt>8,500 <small>nits</small></dt><dd>绚彩 XDR 峰值亮度</dd></div>
+        <div><dt>8,500 <small>nits</small></dt><dd>官方标称 XDR 峰值亮度</dd></div>
         <div><dt>SQD-Mini LED</dt><dd>量子点 LCD 显示系统</dd></div>
       </dl>
     </section>
 
     <section class="explore page-width" id="explore" aria-labelledby="explore-title">
       <div class="section-heading">
-        <div><p class="eyebrow"><span></span> 98 英寸电视内部</p><h2 id="explore-title" tabindex="-1">3D 剖面探索</h2></div>
-        <p>旋转整机、切换分层视图，或点亮热点，查看每个部件如何工作。</p>
+        <div><p class="eyebrow"><span></span> 从整机走进细节</p><h2 id="explore-title" tabindex="-1">3D 剖面探索</h2></div>
+        <p>展开八个结构模块，旋转观察正反面。选择零件后，进入近景查看材质与细节。</p>
       </div>
       <div class="explorer">
         <aside class="inspector" aria-label="部件与工作原理">
@@ -67,7 +71,7 @@
             <span class="detail-tag">整机总览</span>
             <h3>从面板到背板</h3>
             <p>屏幕前方的液晶调制每个像素。后方的 Mini LED、光学层和电路提供光与信号，扬声器把声音送入房间。</p>
-            <p class="detail-hint">选择一个部件查看工作原理与整机分工。</p>
+            <p class="detail-hint">① 选择部件　② 打开零件近景<br>③ 切换正反面，观察细节</p>
           </div>
         </aside>
         <div class="stage">
@@ -78,21 +82,40 @@
               <button type="button" data-mode="section" aria-pressed="false">整机剖面</button>
             </div>
           </div>
+          <div class="stage-toolbar js-control">
+            <span id="stage-part" aria-live="polite">选择一个部件，查看细节</span>
+            <button type="button" id="focus-part" aria-pressed="false" disabled>零件近景</button>
+          </div>
           <div class="model" id="model" aria-label="可旋转的电视 3D 剖面">
+            <span class="model-caption">结构示意 · 非实机拆解</span>
             <img class="model-placeholder" src="assets/structure-reference.webp" width="1024" height="572" loading="lazy" alt="电视结构示意，从前至后可见显示屏、光学层、背光、主板和后壳">
           </div>
           <div class="stage-foot">
-            <p><span class="gesture-pointer" aria-hidden="true">↔</span> <span>拖拽旋转 · 点击模型后滚轮缩放 · 双指缩放</span></p>
+            <div class="angle-presets js-control" role="group" aria-label="观察方向">
+              <button type="button" data-view="angle" aria-pressed="true">斜视</button>
+              <button type="button" data-view="front" aria-pressed="false">正面</button>
+              <button type="button" data-view="back" aria-pressed="false">背面</button>
+            </div>
             <div class="zoom-tools js-control" role="group" aria-label="视角控制">
               <button type="button" id="zoom-out" aria-label="缩小">−</button>
               <button type="button" id="zoom-in" aria-label="放大">+</button>
               <button type="button" id="reset-view">重置视角</button>
             </div>
           </div>
+          <p class="gesture-hint">拖拽旋转 · 双指缩放 · 键盘方向键旋转，+/− 缩放</p>
         </div>
       </div>
-      <p class="figure-note">模型示意层次与工作关系。部件的尺寸、数量与排布以实际产品为准。</p>
+      <p class="figure-note">依据公开产品与技术资料绘制。零件形状、尺寸、数量与排布为原理示意，实际结构以实物为准。<a href="#sources">查看资料依据 ↗</a></p>
       <noscript><p class="figure-note">启用 JavaScript 可旋转模型、聚焦各部件并操作下方演示。</p></noscript>
+    </section>
+
+    <section class="components page-width" id="components" aria-labelledby="components-title">
+      <div class="section-heading">
+        <div><p class="eyebrow"><span></span> 看见每一层的分工</p><h2 id="components-title">零件图鉴</h2></div>
+        <p>从微透镜到电路走线，逐个观察八类部件。点击图片进入可旋转的零件近景。</p>
+      </div>
+      <div class="component-grid" id="component-grid"></div>
+      <p class="figure-note">八类零件图均为原创原理示意，未采用本机拆机照片或视频帧。<a href="sources.html#image-provenance">查看图像依据与视频核查 ↗</a></p>
     </section>
 
     <section class="demos page-width" id="demos" aria-labelledby="demos-title">
@@ -109,13 +132,15 @@
 
   <footer class="site-footer page-width">
     <p><strong>98 英寸 TCL Q10M Pro</strong><span> · 交互原理展示</span></p>
-    <details>
+    <details id="sources">
       <summary>规格与演示资料</summary>
       <ul>
-        <li><a href="https://www.sina.cn/news/detail/5323889318037506.html" target="_blank" rel="noopener noreferrer">TCL 官方规格说明</a></li>
-        <li><a href="https://doc-fd.zol-img.com.cn/t_s2000x2000/g8/M00/02/05/ChMkLWlovh2ISW6AAAMWfBW1HAsAAHJoQJOyt0AAxaU125.jpg" target="_blank" rel="noopener noreferrer">TCL 98 英寸发布海报</a></li>
-        <li><a href="https://www.sina.cn/news/detail/5324235214162793.html" target="_blank" rel="noopener noreferrer">TCL 光色技术说明</a></li>
+        <li><a href="https://detail.youzan.com/show/goods?alias=278tsiyf3yl8jz3&amp;from_source=gbox_seo" target="_blank" rel="noopener noreferrer">TCL 官方商城 · 98Q10M Pro 规格</a></li>
+        <li><a href="https://static.nfnews.com/content/202601/05/c12052839.html" target="_blank" rel="noopener noreferrer">南方+ · 98 英寸 8,052 分区发布报道</a></li>
+        <li><a href="https://www.tcl.com/global/en/sqd-mini-led-tv" target="_blank" rel="noopener noreferrer">TCL · SQD 与微透镜技术</a></li>
+        <li><a href="https://us.tcl.com/blogs/blog/tcl-sqdmini-led-tvs-ultimate-color-contrast-brightness-with-x11l" target="_blank" rel="noopener noreferrer">TCL · 光学叠层原理（英文）</a></li>
         <li><a href="https://www.bang-olufsen.com/en/us/partners/corporate/tcl" target="_blank" rel="noopener noreferrer">Bang & Olufsen 合作说明</a></li>
+        <li><a href="sources.html">完整资料与示意范围</a></li>
       </ul>
     </details>
   </footer>
