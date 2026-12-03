@@ -16,7 +16,7 @@
 
 ## 实拍参考与适用范围
 
-这一版参考三组 TCL 实拍资料，通过 Canvas 重新绘制背光的反射底板、透镜轮廓和点亮效果，并调整光学薄膜的错层外观。照片以原发布图像呈现，可辅助理解背光和光学叠层的外观。98Q10M Pro 的透镜规格、灯珠数量、分区在板上的排布、光学层数及装配位置仍需实机资料确认；官方 8,052 分区规格不等于已知灯珠数量。
+这一版参考三组 TCL 实拍资料，通过 Canvas 重新绘制背光的反射底板、透镜轮廓和点亮效果，并调整光学薄膜的表面与薄边外观。照片以原发布图像呈现，可辅助理解背光和光学叠层的外观。98Q10M Pro 的透镜规格、灯珠数量、分区在板上的排布、光学层数及装配位置仍需实机资料确认；官方 8,052 分区规格不等于已知灯珠数量。
 
 - **TCL QM8 背光样件。** Digital Trends，2024-12-08。Caleb Denison 采访 TCL 的 Bruce Walker，图片由 Digital Trends 发布。左侧白色板件取自 QM8，可见成排的小型透明透镜和板面开孔。右侧为访谈中的对照样件。 [原文](https://www.digitaltrends.com/home-theater/you-asked-cinematic-tv-sizes-4k-blu-ray-quality-digital-downloads/) · [原发布图片](https://i0.wp.com/cdn.dtmg.xyz/uploads/2024/12/tcl-backlight-prop-1.jpg?resize=720%2C404&ssl=1)
 - **TCL X11L 裸背光近摄。** Tweakers，Sjef Weller，2026-06-08。照片摄于 TCL 展示活动，可见工作中的密集蓝色光点和每个透镜周围的亮环。照片用于参照点亮时的视觉效果，展示样件尺寸及对应分区数无法由这张近照确定。 [原文](https://tweakers.net/reviews/14738/tcl-x11l-rm9l-en-c8l-tv-talloze-zones-superfelle-hdr-highlights.html) · [原发布图片](https://tweakers.net/i/EMhfVp2BWJHp6pWw7PcvOz83ag0%3D/656x/filters%3Astrip_icc%28%29%3Astrip_exif%28%29/i/2008181416.jpeg?f=imagenormal)
