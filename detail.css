@@ -89,6 +89,7 @@
 .component-copy { padding: 17px 15px 18px; }
 .component-copy h3 { font-size: 16px; font-weight: 600; line-height: 1.45; margin: 0 0 7px; }
 .component-copy p { margin: 0; font-size: 11px; line-height: 1.6; color: #c0b5ac; }
+.component-evidence { display: block; margin-top: 10px; font-size: 11px; line-height: 1.6; color: #e1bd96; }
 #sources { scroll-margin-top: calc(var(--nav-height) + 20px); }
 @media (min-width: 791px) and (max-width: 1250px) {
   .hotspot-name { display: none; }

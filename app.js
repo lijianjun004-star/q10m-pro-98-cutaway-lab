@@ -28,7 +28,7 @@
     lcd: ['细边框 · 像素成像面', '观察面板边缘与成像表面。像素结构由下方光学演示放大呈现。'],
     optics: ['叠层边缘 · 导光纹理', '用半透明叠层表现量子点与匀光膜的工作关系，层数和厚度为示意。'],
     backlight: ['蓝光芯片 · 微透镜阵列', '用局部灯阵呈现芯片和透镜的关系，图中灯珠数量不对应整机 8,052 分区。'],
-    processor: ['处理器 · 接口 · 精细走线', '从处理芯片、贴片器件到排线接口，观察典型主板的功能区域。'],
+    processor: ['处理器 · 接口 · 电路分区', '用典型主板的功能区域说明处理芯片和接口的关系，走线与布局尚未获本机实物验证。'],
     driver: ['驱动通道 · 排线接口', '重复的驱动单元表达分区控制关系，芯片封装和通道排布为示意。'],
     power: ['电容 · 变压器 · 散热片', '观察供电模块的典型元件及区域分隔，不对应本机真实电源板布局。'],
     audio: ['振膜 · 悬边 · 独立声腔', '观察动圈单元与声腔的组成，图示形状和数量不代表实际 2.2.2 布局。'],
@@ -117,7 +117,7 @@
 
     const part = parts[id];
     const facts = document.createElement('dl');
-    for (const [label, content] of [['可见细节', surfaceDetails[id][1]], ['工作原理', part.principle], ['整机分工', part.role]]) {
+    for (const [label, content] of [['图像依据', '原创原理示意，未采用本机拆机照片或视频帧。零件外形与布局尚待实物核实。'], ['可见细节', surfaceDetails[id][1]], ['工作原理', part.principle], ['整机分工', part.role]]) {
       const fact = document.createElement('div');
       fact.append(textElement('dt', label), textElement('dd', content));
       facts.append(fact);
@@ -126,6 +126,9 @@
     closeup.type = 'button';
     closeup.addEventListener('click', () => openCloseup(id));
     detail.replaceChildren(textElement('span', part.tag, 'detail-tag'), textElement('h3', part.name), textElement('p', part.description), closeup, facts);
+    const evidenceLink = textElement('a', '查看图像依据与视频核查 →', 'text-link');
+    evidenceLink.href = 'sources.html#image-provenance';
+    detail.append(evidenceLink);
     if (relatedDemos[id]) {
       const [demo, label] = relatedDemos[id];
       const link = textElement('a', label + ' →', 'text-link');
@@ -167,7 +170,7 @@
       button.type = 'button';
       button.className = 'component-card';
       button.dataset.part = id;
-      button.setAttribute('aria-label', shortNames[id] + '，打开零件近景');
+      button.setAttribute('aria-label', shortNames[id] + '，原理示意，打开零件近景');
       button.setAttribute('aria-pressed', 'false');
       const canvas = document.createElement('canvas');
       canvas.width = 512;
@@ -178,7 +181,7 @@
       visual.append(textElement('span', String(index + 1).padStart(2, '0'), 'component-index'), canvas, textElement('span', '↗', 'component-arrow'));
       const copy = document.createElement('div');
       copy.className = 'component-copy';
-      copy.append(textElement('h3', shortNames[id]), textElement('p', surfaceDetails[id][0]));
+      copy.append(textElement('h3', shortNames[id]), textElement('p', surfaceDetails[id][0]), textElement('span', '原理示意 · 非拆机实拍', 'component-evidence'));
       button.append(visual, copy);
       button.addEventListener('click', () => openCloseup(id));
       gallery.append(button);
