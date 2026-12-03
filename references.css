@@ -41,7 +41,7 @@
 .study-open { display: block; width: 100%; min-height: 46px; border: 1px solid #b9c6b9; border-radius: 5px; color: #101b17; background: #c7d2c5; padding: 9px 14px; text-align: left; font-size: 13px; }
 .study-open:hover { background: #dce6d9; }
 .reference-scope { font-size: 11px; color: #a8b1b0; line-height: 1.8; margin: 13px 0 0; }
-.backlight-controls { display: flex; align-items: center; gap: 10px; padding: 10px 15px; border-bottom: 1px solid #ffffff13; background: #1a2224; font-size: 11px; color: #b7c4c4; }
+.backlight-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 15px; border-bottom: 1px solid #ffffff13; background: #1a2224; font-size: 11px; color: #b7c4c4; }
 .backlight-controls > div { display: flex; gap: 5px; }
 .backlight-controls a { display: inline-flex; align-items: center; margin-left: auto; min-height: 44px; color: #d4cfb9; white-space: nowrap; text-decoration: none; }
 .part-photo-link { width: 100%; margin-bottom: 6px; text-align: left; border: 1px solid #638274; background: #1f3029; color: #cce8d7; }
